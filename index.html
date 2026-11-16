@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@TidinAI (ที่-ที่ดิน-เอไอ) — ระบบประเมินราคาที่ดินอัจฉริยะกรุงเทพมหานคร</title>
+
+    <!-- Google Fonts: Prompt & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome 6 Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Leaflet 1.9.4 CSS & JS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- SweetAlert2 for Out-of-Bounds & System Alerts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Tailwind CSS CDN with Custom @TidinAI Palette -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Prompt', 'Plus Jakarta Sans', 'sans-serif'],
+            },
+            colors: {
+              tidin: {
+                darkest: '#10231D',   /* Primary Deep Forest Background */
+                pine: '#183D2B',      /* Secondary Pine Card Surface */
+                emerald: '#16834A',   /* Emerald Positive / Status */
+                olive: '#65A30D',     /* Olive Action Button CTA */
+                lime: '#A3E635',      /* Bright Lime Accent & Eyebrow */
+                mint: '#F4F7F2',      /* Soft Mint Off-White Surface */
+              },
+            },
+          },
+        },
+      }
+    </script>
+
+    <style>
+      body {
+        font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+        background-color: #F4F7F2;
+        color: #10231D;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #10231D;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #183D2B;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #65A30D;
+      }
+
+      .leaflet-container {
+        font-family: 'Prompt', sans-serif !important;
+        background: #0d1f18 !important;
+      }
+
+      .leaflet-popup-content-wrapper {
+        background: #10231D !important;
+        color: #F4F7F2 !important;
+        border: 1px solid #16834A;
+        border-radius: 12px !important;
+      }
+      .leaflet-popup-tip {
+        background: #10231D !important;
+      }
+
+      /* Custom Permanent Tooltip for Drawn Area (ไร่-งาน-ตารางวา) & Ruler */
+      .tidin-area-tooltip {
+        background: rgba(16, 35, 29, 0.92) !important;
+        color: #A3E635 !important;
+        border: 2px solid #A3E635 !important;
+        border-radius: 10px !important;
+        padding: 4px 10px !important;
+        font-family: 'Prompt', sans-serif !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+        white-space: nowrap !important;
+      }
+      .tidin-area-tooltip::before {
+        display: none !important;
+      }
+
+      .tidin-district-label {
+        background: rgba(24, 61, 43, 0.88) !important;
+        color: #F4F7F2 !important;
+        border: 1.5px dashed #A3E635 !important;
+        border-radius: 999px !important;
+        padding: 2px 10px !important;
+        font-family: 'Prompt', sans-serif !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+        pointer-events: none !important;
+      }
+      .tidin-district-label::before {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
