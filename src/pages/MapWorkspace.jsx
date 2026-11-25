@@ -145,6 +145,7 @@ export default function MapWorkspace({
   // Layout & Collapsible Panels State
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isLayerMenuOpen, setIsLayerMenuOpen] = useState(false);
+  const [isZoningFilterOpen, setIsZoningFilterOpen] = useState(false);
 
   // Map Tools & Layers State
   // Tools: 'pin' | 'ruler' | 'polygon' | 'rectangle' | 'circle' | 'compare'
@@ -385,8 +386,12 @@ export default function MapWorkspace({
       const { lat, lng } = e.latlng;
       const currentTool = mapToolRef.current;
 
+      // พับเมนูชั้นข้อมูลขวาบนอัตโนมัติเมื่อคลิกบนแผนที่เพื่อไม่ให้บังแผนที่
+      setIsLayerMenuOpen(false);
+      setIsZoningFilterOpen(false);
+
       if (currentTool === 'pin') {
-        handlePinValuation(lat, lng, null, null, true);
+        handlePinValuation(lat, lng, 1, null, true);
       } else if (currentTool === 'polygon') {
         handlePolygonClick(lat, lng);
       } else if (currentTool === 'rectangle') {
@@ -727,8 +732,11 @@ export default function MapWorkspace({
     if (nextState) {
       renderZoningPolygons(zoningGeoJsonRef.current, zoningCategoryFilter);
       zoningLayerGroupRef.current.addTo(map);
+      setIsZoningFilterOpen(true);
+      setIsLayerMenuOpen(false);
     } else {
       map.removeLayer(zoningLayerGroupRef.current);
+      setIsZoningFilterOpen(false);
     }
     setShowZoningLayer(nextState);
   };
@@ -794,6 +802,12 @@ export default function MapWorkspace({
 
   // อัปเดตกรอบสี่เหลี่ยมรอบหมุดอัตโนมัติเมื่อผู้ใช้เปลี่ยนตัวเลข ไร่-งาน-ตารางวา หรือสลับปีฐานราคา
   useEffect(() => {
+    if (mapTool !== 'pin') {
+      if (pinBoxLayerGroupRef.current) {
+        pinBoxLayerGroupRef.current.clearLayers();
+      }
+      return;
+    }
     if (valuationData && mapTool === 'pin') {
       const p2569 =
         valuationData.valuation?.predicted_price_2569_sqwah ||
@@ -831,6 +845,19 @@ export default function MapWorkspace({
     clearDrawingsOnly();
     setMapTool(nextTool);
     mapToolRef.current = nextTool;
+    setIsLayerMenuOpen(false);
+    setIsZoningFilterOpen(false);
+
+    if (nextTool === 'pin') {
+      // รีเซ็ตขนาดกรอบที่ดินกลับมาเป็น 1 ตารางวา (0 ไร่ 0 งาน 1 ตร.ว. = 2x2 เมตร) เสมอเมื่อสลับกลับมาโหมดปักหมุด
+      setRaiInput(0);
+      setNganInput(0);
+      setSqwahInput(1);
+      setPolygonAreaInfo(null);
+    } else if (pinBoxLayerGroupRef.current) {
+      // ซ่อนกรอบสี่เหลี่ยม 1 ตร.ว. ของหมุดขณะกำลังใช้เครื่องมือวาดรูปหรือวัดระยะ
+      pinBoxLayerGroupRef.current.clearLayers();
+    }
   };
 
   const handleUndoVertex = () => {
@@ -1127,7 +1154,18 @@ export default function MapWorkspace({
   ) => {
     setLoadingVal(true);
     try {
-      const areaToUse = customSqwah || totalCustomSqwah;
+      // หากเป็นการคลิกปักหมุดใหม่ (customSqwah === 1) หรือมีกรอบหลายเหลี่ยมค้างอยู่ ให้รีเซ็ตขนาดกลับเป็น 1 ตร.ว. (2x2 ม.)
+      let areaToUse = customSqwah || totalCustomSqwah;
+      if (customSqwah === 1 || polygonAreaInfo) {
+        areaToUse = 1;
+        setRaiInput(0);
+        setNganInput(0);
+        setSqwahInput(1);
+        setPolygonAreaInfo(null);
+        if (drawLayerGroupRef.current) {
+          drawLayerGroupRef.current.clearLayers();
+        }
+      }
       const distFilter =
         overrideDistFilter !== null ? overrideDistFilter : selectedDistrictRef.current;
       const res = await api.valuatePin(lat, lon, areaToUse, distFilter);
@@ -1505,12 +1543,12 @@ export default function MapWorkspace({
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-64px)] bg-[#10231D] overflow-hidden flex flex-col lg:flex-row">
+    <div className="relative w-full h-[calc(100vh-100px)] md:h-[calc(100vh-64px)] bg-[#10231D] overflow-hidden flex flex-row">
       {/* ================================================================== */}
-      {/* COLLAPSIBLE LEFT CONTROL & ANALYTICS SIDEBAR                       */}
+      {/* COLLAPSIBLE LEFT CONTROL & ANALYTICS SIDEBAR (Overlay Drawer on Mobile, Side Panel on Desktop) */}
       {/* ================================================================== */}
       {isSidebarOpen && (
-        <aside className="w-full lg:w-[420px] xl:w-[450px] h-[50vh] lg:h-full bg-[#10231D] text-[#F4F7F2] border-r border-[#183D2B] flex flex-col z-20 shadow-2xl shrink-0 transition-all">
+        <aside className="absolute lg:relative inset-y-0 left-0 w-[92vw] sm:w-[400px] lg:w-[410px] xl:w-[440px] h-full bg-[#10231D] text-[#F4F7F2] border-r border-[#183D2B] flex flex-col z-[600] lg:z-20 shadow-2xl shrink-0 transition-all">
           {/* 1. Search Bar & District Boundary Filter + Collapse Button */}
           <div className="p-3 bg-[#183D2B] border-b border-[#16834A]/40 space-y-2">
             <div className="flex items-center justify-between">
@@ -2463,77 +2501,107 @@ export default function MapWorkspace({
         <div ref={mapContainerRef} className="w-full h-full z-10" />
 
         {/* TOP-LEFT: Button to Expand Left Sidebar (when collapsed) + Active Tool Guidance */}
-        <div className="absolute top-3 left-3 z-[500] flex items-center gap-2 max-w-[70%]">
+        <div className="absolute top-2.5 left-2.5 z-[500] flex items-center gap-2 max-w-[55%] sm:max-w-[65%]">
           {!isSidebarOpen && (
             <button
               type="button"
               onClick={() => setIsSidebarOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#10231D]/95 hover:bg-[#65A30D] text-[#F4F7F2] border-2 border-[#A3E635] shadow-2xl text-xs font-extrabold flex items-center gap-2 transition-all shrink-0"
+              className="px-3 py-2 rounded-xl bg-[#10231D]/95 hover:bg-[#65A30D] text-[#F4F7F2] border-2 border-[#A3E635] shadow-2xl text-xs font-extrabold flex items-center gap-1.5 transition-all shrink-0"
             >
               <i className="fa-solid fa-angles-right text-[#A3E635]"></i>
-              <span>เปิดแผงข้อมูลประเมินราคา</span>
+              <span>แผงประเมินราคา</span>
               {valuationData && (
-                <span className="px-2 py-0.5 rounded bg-[#183D2B] text-[#A3E635]">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-[#183D2B] text-[#A3E635]">
                   ฿{valuationData.valuation.predicted_price_sqwah.toLocaleString()}/ตร.ว.
                 </span>
               )}
             </button>
           )}
 
-          <div className="bg-[#10231D]/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#16834A] text-[11px] text-[#F4F7F2] shadow-lg hidden sm:flex items-center gap-2">
+          <div className="bg-[#10231D]/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#16834A] text-[11px] text-[#F4F7F2] shadow-lg hidden xl:flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#ff3b30] ring-2 ring-[#A3E635] shrink-0"></span>
             <span className="truncate">{drawToolHelpText[mapTool]}</span>
           </div>
         </div>
 
-        {/* TOP-RIGHT: Quick Zoning Button + Collapsible Layer & Map Style Popover */}
-        <div className="absolute top-3 right-3 z-[500] flex flex-col items-end gap-2">
-          <div className="flex items-center gap-2">
+        {/* TOP-RIGHT: Mutual-Exclusive Quick Zoning Filter + Layer & Map Style Popover (Placed left of vertical controls so they never collide) */}
+        <div className="absolute top-2.5 right-2.5 z-[520] flex flex-col items-end gap-2">
+          <div className="flex items-center gap-1.5">
             {/* ปุ่มด่วนเปิด/ปิดสีผังเมืองรวม กทม. (FAR) */}
-            <button
-              type="button"
-              onClick={() => handleToggleZoning()}
-              className={`px-3 py-2 rounded-xl border-2 shadow-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                showZoningLayer
-                  ? 'bg-[#65A30D] text-[#F4F7F2] border-[#A3E635]'
-                  : 'bg-[#10231D]/95 hover:bg-[#183D2B] text-[#F4F7F2] border-[#16834A]'
-              }`}
-              title="เปิด/ปิดการแสดงสีผังเมืองรวม กทม. และค่า FAR บนแผนที่"
-            >
-              <i className="fa-solid fa-palette text-[#A3E635]"></i>
-              <span>สีผังเมือง FAR</span>
-              <span
-                className={`px-1.5 py-0.5 rounded text-[10px] ${
-                  showZoningLayer ? 'bg-[#10231D] text-[#A3E635]' : 'bg-[#183D2B] text-[#F4F7F2]/60'
+            <div className="flex items-center rounded-xl border-2 shadow-xl overflow-hidden bg-[#10231D]/95 border-[#16834A]">
+              <button
+                type="button"
+                onClick={() => handleToggleZoning()}
+                className={`px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  showZoningLayer
+                    ? 'bg-[#65A30D] text-[#F4F7F2]'
+                    : 'hover:bg-[#183D2B] text-[#F4F7F2]'
                 }`}
+                title="เปิด/ปิดการแสดงสีผังเมืองรวม กทม. และค่า FAR บนแผนที่"
               >
-                {showZoningLayer ? 'ON' : 'OFF'}
-              </span>
-            </button>
+                <i className="fa-solid fa-palette text-[#A3E635]"></i>
+                <span className="hidden sm:inline">สีผังเมือง</span>
+                <span>FAR</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] ${
+                    showZoningLayer ? 'bg-[#10231D] text-[#A3E635]' : 'bg-[#183D2B] text-[#F4F7F2]/60'
+                  }`}
+                >
+                  {showZoningLayer ? 'ON' : 'OFF'}
+                </span>
+              </button>
+              {showZoningLayer && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsZoningFilterOpen(!isZoningFilterOpen);
+                    setIsLayerMenuOpen(false);
+                  }}
+                  className="px-2 py-1.5 bg-[#183D2B] hover:bg-[#16834A] text-[#A3E635] text-xs border-l border-[#16834A]/50"
+                  title="เปิด/ซ่อนตัวกรองหมวดสีผังเมือง"
+                >
+                  <i className={`fa-solid ${isZoningFilterOpen ? 'fa-chevron-up' : 'fa-filter'}`}></i>
+                </button>
+              )}
+            </div>
 
             <button
               type="button"
-              onClick={() => setIsLayerMenuOpen(!isLayerMenuOpen)}
-              className="px-3.5 py-2 rounded-xl bg-[#10231D]/95 hover:bg-[#183D2B] text-[#F4F7F2] border-2 border-[#16834A] shadow-xl text-xs font-bold flex items-center gap-2 transition-all"
+              onClick={() => {
+                const next = !isLayerMenuOpen;
+                setIsLayerMenuOpen(next);
+                if (next) setIsZoningFilterOpen(false);
+              }}
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#10231D]/95 hover:bg-[#183D2B] text-[#F4F7F2] border-2 border-[#16834A] shadow-xl text-xs font-bold flex items-center gap-1.5 transition-all"
             >
               <i className="fa-solid fa-layer-group text-[#A3E635]"></i>
-              <span>ชั้นข้อมูลแผนที่</span>
+              <span className="hidden sm:inline">ชั้นข้อมูลแผนที่</span>
+              <span className="inline sm:hidden">เลเยอร์</span>
               <i className={`fa-solid ${isLayerMenuOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-[#A3E635]`}></i>
             </button>
           </div>
 
-          {/* แถบกรองหมวดสีผังเมืองรวม กทม. (แสดงเมื่อเปิดสีผังเมือง) */}
-          {showZoningLayer && (
-            <div className="bg-[#10231D]/95 backdrop-blur-md p-2.5 rounded-2xl border border-[#A3E635] shadow-2xl w-72 space-y-2 text-[11px]">
+          {/* แถบกรองหมวดสีผังเมืองรวม กทม. (แสดงเฉพาะเมื่อเปิดสีผังเมือง และกดเปิดแผ่นกรอง — ไม่ซ้อนกับเมนูชั้นข้อมูล) */}
+          {showZoningLayer && isZoningFilterOpen && !isLayerMenuOpen && (
+            <div className="bg-[#10231D]/95 backdrop-blur-md p-2.5 rounded-2xl border border-[#A3E635] shadow-2xl w-64 sm:w-72 space-y-2 text-[11px]">
               <div className="flex items-center justify-between text-[#A3E635] font-bold">
                 <span>🎨 ตัวกรองสีผังเมืองรวม กทม. (FAR)</span>
-                <button
-                  type="button"
-                  onClick={() => handleToggleZoning(false)}
-                  className="text-[#F4F7F2]/60 hover:text-white text-[10px]"
-                >
-                  ปิดเลเยอร์ ✕
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsZoningFilterOpen(false)}
+                    className="text-[#F4F7F2]/70 hover:text-white text-[10px]"
+                  >
+                    พับเก็บ ▲
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleZoning(false)}
+                    className="text-red-400 hover:text-red-300 text-[10px]"
+                  >
+                    ปิดสี ✕
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-1">
                 {[
@@ -2569,8 +2637,17 @@ export default function MapWorkspace({
 
           {isLayerMenuOpen && (
             <div className="bg-[#10231D]/95 backdrop-blur-md p-2.5 rounded-2xl border border-[#A3E635] shadow-2xl flex flex-col gap-1.5 text-xs w-60">
-              <div className="text-[10px] font-bold text-[#A3E635] uppercase tracking-wider px-1">
-                รูปแบบแผนที่พื้นหลัง
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[10px] font-bold text-[#A3E635] uppercase tracking-wider">
+                  รูปแบบแผนที่พื้นหลัง
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsLayerMenuOpen(false)}
+                  className="text-[10px] text-[#F4F7F2]/60 hover:text-white"
+                >
+                  ปิด ✕
+                </button>
               </div>
               <div className="grid grid-cols-2 gap-1">
                 <button
@@ -2648,13 +2725,13 @@ export default function MapWorkspace({
           )}
         </div>
 
-        {/* BOTTOM-CENTER: LandsMaps-Style 6-Tool Drawing & Measurement Dock (ไม่ชนกับเมนูขวาบน) */}
+        {/* BOTTOM-CENTER: LandsMaps-Style 6-Tool Drawing & Measurement Dock (Single horizontal scrollable bar, never overlaps right controls) */}
         {showDrawPalette && (
-          <div className="absolute bottom-12 left-1/2 -translate-x-1/2 z-[500] max-w-[94%]">
-            <div className="bg-[#10231D]/95 backdrop-blur-md p-1.5 rounded-2xl border-2 border-[#16834A] shadow-2xl flex flex-wrap items-center justify-center gap-1">
+          <div className="absolute bottom-11 left-2.5 right-14 z-[490] flex justify-center pointer-events-none">
+            <div className="pointer-events-auto bg-[#10231D]/95 backdrop-blur-md p-1.5 rounded-2xl border-2 border-[#16834A] shadow-2xl flex items-center gap-1 overflow-x-auto max-w-full">
               {[
                 { id: 'pin', icon: 'fa-location-dot', label: 'ปักหมุด' },
-                { id: 'ruler', icon: 'fa-ruler-combined', label: 'วัดระยะทาง' },
+                { id: 'ruler', icon: 'fa-ruler-combined', label: 'วัดระยะ' },
                 { id: 'polygon', icon: 'fa-draw-polygon', label: 'วาดหลายเหลี่ยม' },
                 { id: 'rectangle', icon: 'fa-vector-square', label: 'วาดสี่เหลี่ยม' },
                 { id: 'circle', icon: 'fa-circle-dot', label: 'วาดวงกลม' },
@@ -2672,7 +2749,7 @@ export default function MapWorkspace({
                       }
                       handleSelectDrawTool(tool.id);
                     }}
-                    className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#65A30D] text-[#F4F7F2] shadow-lg ring-2 ring-[#A3E635]'
                         : 'bg-[#183D2B] text-[#F4F7F2]/85 hover:text-[#A3E635] hover:bg-[#16834A]/30'
@@ -2684,12 +2761,12 @@ export default function MapWorkspace({
                 );
               })}
 
-              <div className="h-5 w-[1px] bg-[#16834A]/40 mx-0.5" />
+              <div className="h-5 w-[1px] bg-[#16834A]/40 mx-0.5 shrink-0" />
               <button
                 type="button"
                 onClick={handleUndoVertex}
                 disabled={drawPoints.length === 0}
-                className="px-2.5 py-1.5 rounded-xl bg-[#183D2B] hover:bg-[#16834A] disabled:opacity-40 text-[#F4F7F2] text-xs font-bold transition-all"
+                className="px-2.5 py-1.5 rounded-xl bg-[#183D2B] hover:bg-[#16834A] disabled:opacity-40 text-[#F4F7F2] text-xs font-bold transition-all shrink-0"
                 title="ย้อนกลับจุดล่าสุด (Undo)"
               >
                 <i className="fa-solid fa-rotate-left"></i>
@@ -2697,7 +2774,7 @@ export default function MapWorkspace({
               <button
                 type="button"
                 onClick={clearDrawingsOnly}
-                className="px-2.5 py-1.5 rounded-xl bg-red-700/80 hover:bg-red-600 text-white text-xs font-bold transition-all flex items-center gap-1"
+                className="px-2.5 py-1.5 rounded-xl bg-red-700/80 hover:bg-red-600 text-white text-xs font-bold transition-all flex items-center gap-1 whitespace-nowrap shrink-0"
                 title="ยางลบล้างเส้นและกรอบที่วาดทั้งหมด"
               >
                 <i className="fa-solid fa-eraser"></i>
@@ -2707,12 +2784,12 @@ export default function MapWorkspace({
           </div>
         )}
 
-        {/* RIGHT VERTICAL CONTROLS (D-Value Style) */}
-        <div className="absolute bottom-14 right-3 z-[500] flex flex-col gap-2">
+        {/* RIGHT VERTICAL CONTROLS (D-Value Style — Positioned cleanly on bottom-right) */}
+        <div className="absolute bottom-11 right-2.5 z-[500] flex flex-col gap-1.5">
           <button
             type="button"
             onClick={handleZoomIn}
-            className="w-10 h-10 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-base font-bold transition-all"
+            className="w-9 h-9 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-sm font-bold transition-all"
             title="ซูมเข้า (สูงสุดระดับ 22)"
           >
             <i className="fa-solid fa-plus"></i>
@@ -2720,7 +2797,7 @@ export default function MapWorkspace({
           <button
             type="button"
             onClick={handleZoomOut}
-            className="w-10 h-10 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-base font-bold transition-all"
+            className="w-9 h-9 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-sm font-bold transition-all"
             title="ซูมออก"
           >
             <i className="fa-solid fa-minus"></i>
@@ -2728,7 +2805,7 @@ export default function MapWorkspace({
           <button
             type="button"
             onClick={handleResetView}
-            className="w-10 h-10 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-base transition-all"
+            className="w-9 h-9 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-sm transition-all"
             title="รีเซ็ตมุมมองแผนที่กลับสู่จุดกึ่งกลางเขต"
           >
             <i className="fa-regular fa-compass"></i>
@@ -2736,7 +2813,7 @@ export default function MapWorkspace({
           <button
             type="button"
             onClick={handleLocateMe}
-            className="w-10 h-10 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-base transition-all"
+            className="w-9 h-9 rounded-full bg-white hover:bg-[#A3E635] text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-sm transition-all"
             title="ค้นหาตำแหน่งปัจจุบันของฉัน (GPS)"
           >
             <i className="fa-solid fa-location-crosshairs"></i>
@@ -2747,7 +2824,7 @@ export default function MapWorkspace({
               clearDrawingsOnly();
               handleClearComparePins();
             }}
-            className="w-10 h-10 rounded-full bg-white hover:bg-red-500 hover:text-white text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-base transition-all"
+            className="w-9 h-9 rounded-full bg-white hover:bg-red-500 hover:text-white text-[#10231D] shadow-xl border border-gray-300 flex items-center justify-center text-sm transition-all"
             title="ถังขยะ: ล้างเส้นกรอบและหมุดเปรียบเทียบทั้งหมด"
           >
             <i className="fa-regular fa-trash-can"></i>
@@ -2755,7 +2832,7 @@ export default function MapWorkspace({
           <button
             type="button"
             onClick={() => setShowDrawPalette(!showDrawPalette)}
-            className={`w-10 h-10 rounded-full shadow-xl border flex items-center justify-center text-base transition-all ${
+            className={`w-9 h-9 rounded-full shadow-xl border flex items-center justify-center text-sm transition-all ${
               showDrawPalette
                 ? 'bg-[#65A30D] text-[#F4F7F2] border-[#A3E635]'
                 : 'bg-white text-[#10231D] border-gray-300'
@@ -2767,15 +2844,15 @@ export default function MapWorkspace({
         </div>
 
         {/* BOTTOM GIS COORDINATE & ZOOM STATUS BAR */}
-        <div className="absolute bottom-2.5 left-3 right-16 z-[500] pointer-events-none flex items-center justify-between gap-2">
-          <div className="bg-[#10231D]/90 backdrop-blur-md px-3 py-1 rounded-xl border border-[#16834A]/50 text-[11px] text-[#F4F7F2] flex items-center gap-3 shadow-lg">
-            <span className="font-bold text-[#A3E635]">
+        <div className="absolute bottom-2 left-2.5 right-2.5 z-[480] pointer-events-none flex items-center justify-between gap-2">
+          <div className="bg-[#10231D]/90 backdrop-blur-md px-2.5 py-1 rounded-xl border border-[#16834A]/50 text-[10px] sm:text-[11px] text-[#F4F7F2] flex items-center gap-2.5 shadow-lg max-w-full overflow-hidden">
+            <span className="font-bold text-[#A3E635] whitespace-nowrap">
               <i className="fa-solid fa-crosshairs mr-1"></i>
               WGS84: {cursorCoords.lat}, {cursorCoords.lon}
             </span>
-            <span className="text-[#F4F7F2]/80">Zoom: {currentZoom}/22</span>
+            <span className="text-[#F4F7F2]/80 whitespace-nowrap">Zoom: {currentZoom}/22</span>
             {valuationData && (
-              <span className="hidden md:inline text-[#F4F7F2]/80">
+              <span className="hidden md:inline text-[#F4F7F2]/80 truncate">
                 | UTM 47N X: {valuationData.coordinates.utm_easting.toLocaleString()} Y:{' '}
                 {valuationData.coordinates.utm_northing.toLocaleString()} (ระวาง{' '}
                 {valuationData.coordinates.sheet_code})

@@ -5,29 +5,38 @@ export default function AboutPage({ onEnterMap }) {
     {
       id: '66080240',
       name: 'นายวรเดช อาจวิชัย',
-      role: 'Project Lead · Full-Stack & Spatial Engineering Lead',
-      models: 'Linear Regression (OLS), Ridge & Lasso Regularization',
-      responsibility:
-        'ออกแบบสถาปัตยกรรมระบบ @TidinAI, อัลกอริทึมถอดรหัสพิกัดระวาง L7018 UTM Zone 47N, ระบบฐานข้อมูล Dual-Mode และการเชื่อมต่อ Frontend-Backend API',
-      badge: 'System & Spatial Lead',
+      photo: '/team/woradech.jpg',
+      role: 'System Architecture · Spatial Bridge & Interactive Map Lead',
+      models: 'สร้างโมเดลทดสอบ Linear Regression (OLS), Ridge & Lasso Regularization',
+      dataTask:
+        'ถอดรหัสพิกัดระวางแม่บท L7018 (UTM Zone 47N) ทั้ง 50 เขต และแบ่งข้อมูล Spatial Block Cross-Validation',
+      devTask:
+        'วางสถาปัตยกรรมระบบ เชื่อมต่อ Bridge ระหว่าง Backend กับ Frontend API และพัฒนาระบบแผนที่อัจฉริยะ (Interactive GIS Map) ทั้งหมด',
+      badge: 'System & GIS Map Lead',
     },
     {
       id: '66092117',
       name: 'นายณัฐดนัย รอดมุ้ย',
-      role: 'Data Pipeline & Tree Ensembles Lead',
-      models: 'Random Forest Regressor & XGBoost Regressor',
-      responsibility:
-        'พัฒนาไปป์ไลน์การบูรณาการข้อมูลเวกเตอร์ภายนอก (สถานีรถไฟฟ้า ถนนสายหลัก ผังเมืองรวม กทม.) และการวิเคราะห์ความทนทานต่อค่าผิดปกติ (Outlier Robustness)',
-      badge: 'GIS & Bagging Lead',
+      photo: '/team/nutdanai.png',
+      role: 'External Spatial Factors & Frontend UI / Pages Lead',
+      models: 'สร้างโมเดลทดสอบ Random Forest Regressor & XGBoost Regressor',
+      dataTask:
+        'จัดหาข้อมูลปัจจัยภายนอก (สถานีรถไฟฟ้า BTS/MRT, ถนนสายหลัก, ผังเมืองรวม กทม. FAR/OSR) และวิเคราะห์ความสัมพันธ์เชิงฟีเจอร์',
+      devTask:
+        'พัฒนาส่วนติดต่อผู้ใช้ (หน้ากากเว็บไซต์), หน้าหลัก (Landing & Analytics Dashboard) และหน้าข้อมูลโครงการ',
+      badge: 'External Data & UI Lead',
     },
     {
       id: '66078688',
       name: 'นางสาวจิตติมา โอภาพ',
-      role: 'AI Production Model & Gradient Boosting Lead',
-      models: 'LightGBM Regressor (Production Model) & CatBoost',
-      responsibility:
-        'พัฒนาและปรับจูนโมเดลหลัก LightGBM Regressor (R² = 85.0%, MAPE 41.10%) สำหรับให้บริการประเมินราคาที่ดินและจำลองสถานการณ์อนาคตแบบ Real-time',
-      badge: 'Production AI Lead',
+      photo: '/team/jittima.jpg',
+      role: 'Primary AI Model (LightGBM) · Land Data & Auth System Lead',
+      models: 'พัฒนาโมเดลหลัก LightGBM Regressor (Production) และสร้างโมเดลทดสอบ CatBoost',
+      dataTask:
+        'จัดหาข้อมูลราคาประเมินที่ดินกรมธนารักษ์ ประสานงานเกณฑ์คะแนนทำเล (WQS) กับบริษัทประเมินที่ดิน และวิเคราะห์การกระจายตัวของราคา',
+      devTask:
+        'ปรับจูนโมเดลหลัก LightGBM สำหรับประเมินราคาจริง และพัฒนาระบบยืนยันตัวตน (Authentication System) ของเว็บไซต์',
+      badge: 'Primary AI & Auth Lead',
     },
   ];
 
@@ -71,7 +80,7 @@ export default function AboutPage({ onEnterMap }) {
       </section>
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 space-y-12">
-        {/* 1. Team Members Section */}
+        {/* 1. Team Members Section with Photos */}
         <section className="space-y-6">
           <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-[#16834A]">
@@ -89,28 +98,64 @@ export default function AboutPage({ onEnterMap }) {
                 className="bg-white rounded-2xl border-2 border-[#183D2B]/15 hover:border-[#16834A] shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between"
               >
                 <div>
+                  {/* Member Header with Profile Photo */}
                   <div className="bg-[#10231D] text-[#F4F7F2] p-5 border-b border-[#16834A]/40">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between mb-3">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#183D2B] text-[#A3E635] text-[11px] font-bold border border-[#16834A]">
                         รหัส {m.id}
                       </span>
                       <span className="text-[11px] text-[#F4F7F2]/70 font-semibold">{m.badge}</span>
                     </div>
-                    <h3 className="text-xl font-extrabold text-[#F4F7F2]">{m.name}</h3>
-                    <p className="text-xs text-[#A3E635] font-medium mt-0.5">{m.role}</p>
+
+                    <div className="flex items-center gap-4">
+                      <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#A3E635] bg-[#183D2B] shrink-0 shadow-lg">
+                        <img
+                          src={m.photo}
+                          alt={m.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-lg sm:text-xl font-extrabold text-[#F4F7F2] leading-snug">
+                          {m.name}
+                        </h3>
+                        <p className="text-xs text-[#A3E635] font-medium mt-1 leading-relaxed">
+                          {m.role}
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
+                  {/* Concise Responsibilities Breakdown */}
                   <div className="p-5 space-y-3 text-xs">
-                    <div className="p-3 rounded-xl bg-[#F4F7F2] border border-[#16834A]/20">
-                      <div className="font-bold text-[#183D2B]">โมเดลที่รับผิดชอบใน Phase 4:</div>
-                      <div className="text-[#16834A] font-semibold mt-0.5">{m.models}</div>
+                    <div className="p-3 rounded-xl bg-[#F4F7F2] border border-[#16834A]/25">
+                      <div className="font-bold text-[#183D2B] flex items-center gap-1.5">
+                        <i className="fa-solid fa-microchip text-[#16834A]"></i>
+                        <span>การพัฒนาและทดสอบโมเดล AI:</span>
+                      </div>
+                      <div className="text-[#16834A] font-semibold mt-1">{m.models}</div>
                     </div>
-                    <p className="text-gray-600 leading-relaxed">{m.responsibility}</p>
+
+                    <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
+                      <div className="font-bold text-[#10231D] flex items-center gap-1.5">
+                        <i className="fa-solid fa-database text-[#65A30D]"></i>
+                        <span>การจัดหาและวิเคราะห์ข้อมูล (Data Analysis):</span>
+                      </div>
+                      <p className="text-gray-600 leading-relaxed">{m.dataTask}</p>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
+                      <div className="font-bold text-[#10231D] flex items-center gap-1.5">
+                        <i className="fa-solid fa-code text-[#65A30D]"></i>
+                        <span>การพัฒนาเว็บไซต์และระบบ (Web Development):</span>
+                      </div>
+                      <p className="text-gray-600 leading-relaxed">{m.devTask}</p>
+                    </div>
                   </div>
                 </div>
 
                 <div className="px-5 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-                  <span>วิชาโครงงานวิศวกรรม/วิทยาการคอมพิวเตอร์</span>
+                  <span>คณะเทคโนโลยีสารสนเทศ · มหาวิทยาลัยศรีปทุม</span>
                   <i className="fa-solid fa-circle-check text-[#16834A]"></i>
                 </div>
               </div>
@@ -173,8 +218,8 @@ export default function AboutPage({ onEnterMap }) {
                 <span className="font-bold">PyProj UTM 47N + Shapely Geodesic</span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-[#F4F7F2]/70">Database Architecture:</span>
-                <span className="font-bold text-[#A3E635]">Supabase PostgreSQL + SQLite Fallback</span>
+                <span className="text-[#F4F7F2]/70">Cloud Database:</span>
+                <span className="font-bold text-[#A3E635]">Supabase Cloud PostgreSQL</span>
               </div>
             </div>
           </div>

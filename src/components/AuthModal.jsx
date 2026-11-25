@@ -3,8 +3,8 @@ import { api } from '../api';
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
-  const [email, setEmail] = useState('investor@tidinai.com');
-  const [password, setPassword] = useState('tidinai2570');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,30 +28,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
       onAuthSuccess(res.user);
       onClose();
     } catch (err) {
-      setError(err.message || 'ไม่สามารถยืนยันตัวตนได้');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickDemo = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      const res = await api.demoLogin();
-      localStorage.setItem('tidinai_token', res.access_token);
-      localStorage.setItem('tidinai_user', JSON.stringify(res.user));
-      onAuthSuccess(res.user);
-      onClose();
-    } catch (err) {
-      setError(err.message || 'ไม่สามารถเข้าสู่ระบบบัญชีตัวอย่างได้');
+      setError(err.message || 'ไม่สามารถยืนยันตัวตนได้ กรุณาตรวจสอบอีเมลและรหัสผ่าน');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div className="w-full max-w-md rounded-2xl bg-[#10231D] text-[#F4F7F2] border border-[#16834A] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="bg-[#183D2B] px-6 py-5 border-b border-[#16834A]/40 flex items-start justify-between">
@@ -69,6 +53,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           <button
             onClick={onClose}
             className="text-[#F4F7F2]/60 hover:text-[#A3E635] text-lg px-2"
+            title="ปิดหน้าต่าง"
           >
             <i className="fa-solid fa-xmark"></i>
           </button>
@@ -76,29 +61,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
         {/* Body */}
         <div className="p-6 space-y-4">
-          {/* 1-Click Demo Login for Presentation */}
-          <div className="bg-[#183D2B]/90 border border-[#A3E635]/50 rounded-xl p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-bold text-[#A3E635] flex items-center gap-1.5">
-                  <i className="fa-solid fa-bolt"></i>
-                  สำหรับอาจารย์กรรมการ / ทดสอบระบบด่วน
-                </div>
-                <div className="text-[11px] text-[#F4F7F2]/80 mt-0.5">
-                  คลิกเดียวเข้าใช้งานบัญชีนักลงทุนตัวอย่างพร้อมพอร์ตที่ดินทันที
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleQuickDemo}
-                disabled={loading}
-                className="px-3.5 py-2 rounded-lg bg-[#A3E635] hover:bg-[#65A30D] text-[#10231D] hover:text-[#F4F7F2] font-bold text-xs transition-all shrink-0 shadow"
-              >
-                Demo Login →
-              </button>
-            </div>
-          </div>
-
           {/* Mode Tabs */}
           <div className="grid grid-cols-2 gap-2 bg-[#183D2B] p-1 rounded-xl">
             <button
@@ -109,7 +71,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               }}
               className={`py-2 rounded-lg text-xs font-semibold transition-all ${
                 mode === 'login'
-                  ? 'bg-[#65A30D] text-[#F4F7F2]'
+                  ? 'bg-[#65A30D] text-[#F4F7F2] shadow'
                   : 'text-[#F4F7F2]/70 hover:text-[#F4F7F2]'
               }`}
             >
@@ -119,13 +81,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               type="button"
               onClick={() => {
                 setMode('register');
-                setEmail('');
-                setPassword('');
                 setError('');
               }}
               className={`py-2 rounded-lg text-xs font-semibold transition-all ${
                 mode === 'register'
-                  ? 'bg-[#65A30D] text-[#F4F7F2]'
+                  ? 'bg-[#65A30D] text-[#F4F7F2] shadow'
                   : 'text-[#F4F7F2]/70 hover:text-[#F4F7F2]'
               }`}
             >
@@ -140,7 +100,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'register' && (
               <>
                 <div>
@@ -153,7 +113,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="เช่น คุณกิตติพงศ์ วงศ์วัฒนา"
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] focus:outline-none focus:border-[#A3E635]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] placeholder-[#F4F7F2]/35 focus:outline-none focus:border-[#A3E635]"
                   />
                 </div>
                 <div>
@@ -165,7 +125,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="เช่น นักลงทุนอสังหาริมทรัพย์ / บริษัทพัฒนาที่ดิน"
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] focus:outline-none focus:border-[#A3E635]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] placeholder-[#F4F7F2]/35 focus:outline-none focus:border-[#A3E635]"
                   />
                 </div>
               </>
@@ -178,8 +138,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="investor@tidinai.com"
-                className="w-full px-3.5 py-2 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] focus:outline-none focus:border-[#A3E635]"
+                placeholder="กรอกอีเมลของคุณ เช่น name@company.com"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] placeholder-[#F4F7F2]/35 focus:outline-none focus:border-[#A3E635]"
               />
             </div>
 
@@ -190,8 +150,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] focus:outline-none focus:border-[#A3E635]"
+                placeholder="กรอกรหัสผ่านของคุณ"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#183D2B] border border-[#16834A]/50 text-sm text-[#F4F7F2] placeholder-[#F4F7F2]/35 focus:outline-none focus:border-[#A3E635]"
               />
             </div>
 
@@ -211,10 +171,10 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             </button>
           </form>
 
-          <div className="pt-2 border-t border-[#183D2B] flex items-center justify-between text-[11px] text-[#F4F7F2]/60">
+          <div className="pt-2.5 border-t border-[#183D2B] flex items-center justify-between text-[11px] text-[#F4F7F2]/65">
             <span>
-              <i className="fa-solid fa-database text-[#16834A] mr-1"></i>
-              Dual-Mode DB (Supabase / Local SQLite)
+              <i className="fa-solid fa-shield-halved text-[#16834A] mr-1.5"></i>
+              ระบบรักษาความปลอดภัยบัญชีนักลงทุน @TidinAI
             </span>
             <span>ประชาชนทั่วไปใช้งานได้โดยไม่ต้องล็อกอิน</span>
           </div>
