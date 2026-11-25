@@ -191,6 +191,7 @@ export default function MapWorkspace({
   const [whatIfResult, setWhatIfResult] = useState(null);
   const [comparePins, setComparePins] = useState([]);
   const [compareResult, setCompareResult] = useState(null);
+  const [compareSubTab, setCompareSubTab] = useState('all'); // 'all' | 'radar' | 'table'
 
   // Screener & Watchlist State
   const [screenerFilter, setScreenerFilter] = useState({
@@ -1779,8 +1780,17 @@ export default function MapWorkspace({
 
                     {showInflationDetails && (
                       <div className="p-3 border-t border-[#183D2B] space-y-2.5 text-[11px]">
-                        <div className="p-2 rounded-lg bg-[#183D2B] font-mono text-[10px] text-[#A3E635] text-center">
-                          {infAdj.formula_text}
+                        <div className="p-2.5 rounded-xl bg-[#183D2B] border border-[#16834A]/40 space-y-1 text-left">
+                          <div className="text-[11px] font-bold text-[#A3E635] flex items-center gap-1.5">
+                            <i className="fa-solid fa-calculator"></i>
+                            <span>วิธีคิดราคาปัจจุบัน (พ.ศ. 2569) แบบเข้าใจง่าย:</span>
+                          </div>
+                          <p className="text-[11px] text-[#F4F7F2]/90 leading-relaxed">
+                            นำ <strong>ราคาประเมิน AI ตั้งต้นในปี 2562 (฿{price2562.toLocaleString()}/ตร.ว.)</strong> มาปรับเพิ่มแบบทบต้นต่อเนื่อง <strong>7 ปี (พ.ศ. 2563–2569)</strong> โดยในแต่ละปีจะบวก 2 ส่วนเข้าด้วยกัน คือ:
+                          </p>
+                          <div className="text-[10.5px] text-[#A3E635] font-semibold pl-2">
+                            1) อัตราเงินเฟ้อ/เงินฝืดจริงของไทย (CPI) &nbsp;+&nbsp; 2) การเติบโตของทำเลและรถไฟฟ้า
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 text-[10px]">
@@ -2135,37 +2145,49 @@ export default function MapWorkspace({
                     </div>
 
                     <div className="bg-[#F4F7F2] text-[#10231D] rounded-2xl p-4 border-2 border-[#16834A] space-y-3">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-start justify-between gap-2">
                         <div>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#16834A]">
-                            FUTURE PRICE PROJECTION (1–10 YEARS)
+                            FUTURE PRICE PROJECTION (1–10 YEARS FROM 2569)
                           </span>
                           <h4 className="text-sm font-extrabold text-[#10231D]">
                             คาดการณ์แนวโน้มราคาที่ดินในอนาคต 10 ปี
                           </h4>
+                          <div className="text-[11px] text-[#183D2B] font-semibold mt-0.5">
+                            📌 คำนวณต่อยอดจาก <span className="text-[#16834A] underline">ราคาประเมินปรับปรุงปี พ.ศ. 2569</span> (ฐานเริ่มต้น ฿{price2569.toLocaleString()}/ตร.ว.)
+                          </div>
                         </div>
-                        <span className="px-2.5 py-1 rounded-lg bg-[#10231D] text-[#A3E635] text-xs font-bold">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#10231D] text-[#A3E635] text-xs font-bold shrink-0">
                           CAGR +{valuationData.investor_analytics.future_forecast.annual_cagr_pct}%/ปี
                         </span>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-white p-2.5 rounded-xl border border-gray-200">
-                          <div className="text-[10px] text-gray-500">อีก 3 ปี (พ.ศ. 2572)</div>
+                          <div className="text-[10px] text-gray-500 font-semibold">อีก 3 ปี (พ.ศ. 2572)</div>
                           <div className="text-sm font-extrabold text-[#10231D] mt-0.5">
                             ฿{valuationData.investor_analytics.future_forecast.price_in_3_years.toLocaleString()}
                           </div>
+                          <div className="text-[9.5px] text-[#16834A] font-bold">
+                            +{Math.round(((valuationData.investor_analytics.future_forecast.price_in_3_years - price2569) / Math.max(1, price2569)) * 100)}% จากปี 69
+                          </div>
                         </div>
                         <div className="bg-white p-2.5 rounded-xl border border-gray-200">
-                          <div className="text-[10px] text-gray-500">อีก 5 ปี (พ.ศ. 2574)</div>
+                          <div className="text-[10px] text-gray-500 font-semibold">อีก 5 ปี (พ.ศ. 2574)</div>
                           <div className="text-sm font-extrabold text-[#16834A] mt-0.5">
                             ฿{valuationData.investor_analytics.future_forecast.price_in_5_years.toLocaleString()}
                           </div>
+                          <div className="text-[9.5px] text-[#16834A] font-bold">
+                            +{Math.round(((valuationData.investor_analytics.future_forecast.price_in_5_years - price2569) / Math.max(1, price2569)) * 100)}% จากปี 69
+                          </div>
                         </div>
                         <div className="bg-[#10231D] p-2.5 rounded-xl">
-                          <div className="text-[10px] text-[#F4F7F2]/70">อีก 10 ปี (พ.ศ. 2579)</div>
+                          <div className="text-[10px] text-[#F4F7F2]/70 font-semibold">อีก 10 ปี (พ.ศ. 2579)</div>
                           <div className="text-sm font-extrabold text-[#A3E635] mt-0.5">
                             ฿{valuationData.investor_analytics.future_forecast.price_in_10_years.toLocaleString()}
+                          </div>
+                          <div className="text-[9.5px] text-[#A3E635] font-bold">
+                            +{valuationData.investor_analytics.future_forecast.ten_year_gain_pct}% จากปี 69
                           </div>
                         </div>
                       </div>
@@ -2326,8 +2348,8 @@ export default function MapWorkspace({
 
                 {investorTab === 'compare' && (
                   <div className="space-y-3">
-                    <div className="bg-[#183D2B] rounded-xl p-3.5 border border-[#16834A]/50 space-y-2">
-                      <div className="flex items-center justify-between">
+                    <div className="bg-[#183D2B] rounded-xl p-3.5 border border-[#16834A]/50 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-[#A3E635]">
                           ⚖️ เปรียบเทียบทำเล 2–3 หมุดบนแผนที่
                         </span>
@@ -2335,29 +2357,259 @@ export default function MapWorkspace({
                           <button
                             type="button"
                             onClick={handleLoadSampleComparison}
-                            className="px-2.5 py-1 rounded-lg bg-[#65A30D] text-[#F4F7F2] text-[11px] font-bold"
+                            className="px-2.5 py-1 rounded-lg bg-[#65A30D] hover:bg-[#16834A] text-[#F4F7F2] text-[11px] font-bold transition-all"
                           >
                             โหลด 3 ทำเลตัวอย่าง
                           </button>
                           <button
                             type="button"
                             onClick={handleClearComparePins}
-                            className="px-2.5 py-1 rounded-lg bg-[#10231D] text-[#F4F7F2]/80 text-[11px]"
+                            className="px-2.5 py-1 rounded-lg bg-[#10231D] hover:bg-red-900/50 text-[#F4F7F2]/80 text-[11px] transition-all"
                           >
                             ล้างหมุด
                           </button>
                         </div>
                       </div>
+
+                      {/* แท็บสลับมุมมองในโหมดเทียบทำเล: กราฟเรดาร์ + ตารางรายละเอียด / เฉพาะตารางรายละเอียดเชิงลึก */}
+                      <div className="grid grid-cols-3 gap-1 bg-[#10231D] p-1 rounded-xl border border-[#16834A]/40 text-[11px] font-bold">
+                        {[
+                          { id: 'all', label: '📊 เรดาร์ + ตาราง' },
+                          { id: 'table', label: '📋 ตารางรายละเอียด' },
+                          { id: 'radar', label: '🕸️ เฉพาะกราฟเรดาร์' },
+                        ].map((st) => (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => setCompareSubTab(st.id)}
+                            className={`py-1.5 px-2 rounded-lg transition-all ${
+                              compareSubTab === st.id
+                                ? 'bg-[#65A30D] text-[#F4F7F2] shadow'
+                                : 'text-[#F4F7F2]/70 hover:text-[#A3E635]'
+                            }`}
+                          >
+                            {st.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     {compareResult && compareResult.items && compareResult.items.length > 0 && (
                       <>
-                        <RadarChartSVG items={compareResult.items} />
                         {compareResult.recommended_winner && (
                           <div className="p-3 rounded-xl bg-[#65A30D]/30 border border-[#A3E635] text-xs flex items-center gap-2">
                             <i className="fa-solid fa-trophy text-[#A3E635] text-base"></i>
                             <div className="font-bold text-[#A3E635]">
                               ทำเลที่คุ้มค่าแก่การลงทุนสูงสุด: {compareResult.recommended_winner}
+                            </div>
+                          </div>
+                        )}
+
+                        {(compareSubTab === 'all' || compareSubTab === 'radar') && (
+                          <RadarChartSVG items={compareResult.items} />
+                        )}
+
+                        {/* ตารางเปรียบเทียบรายละเอียดเชิงลึกของแต่ละหมุด (ราคา + คะแนนเรดาร์ 5 มิติ + ระยะห่าง เมตร/กม. + ผังเมือง FAR) */}
+                        {(compareSubTab === 'all' || compareSubTab === 'table') && (
+                          <div className="bg-[#183D2B] rounded-2xl p-3.5 border border-[#16834A]/60 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-extrabold text-[#A3E635] flex items-center gap-1.5">
+                                <i className="fa-solid fa-table-list"></i>
+                                <span>ตารางเปรียบเทียบรายละเอียดทำเลและคะแนนเรดาร์ 5 มิติ</span>
+                              </span>
+                            </div>
+
+                            <div className="overflow-x-auto rounded-xl border border-[#10231D]">
+                              <table className="w-full text-left text-[11px]">
+                                <thead className="bg-[#10231D] text-[#A3E635]">
+                                  <tr>
+                                    <th className="py-2 px-2.5 min-w-[115px]">หัวข้อเปรียบเทียบ</th>
+                                    {compareResult.items.map((it, idx) => {
+                                      const dotColors = ['#A3E635', '#38bdf8', '#f59e0b'];
+                                      return (
+                                        <th
+                                          key={it.label}
+                                          className="py-2 px-2.5 text-right min-w-[105px] border-l border-[#183D2B]"
+                                        >
+                                          <div className="inline-flex items-center gap-1 justify-end">
+                                            <span
+                                              className="w-2 h-2 rounded-full inline-block shrink-0"
+                                              style={{ backgroundColor: dotColors[idx % 3] }}
+                                            />
+                                            <span className="text-[#F4F7F2] font-extrabold">{it.label}</span>
+                                          </div>
+                                          <div className="text-[10px] text-[#A3E635] font-normal">
+                                            เขต{it.district} (เกรด {it.location_grade})
+                                          </div>
+                                        </th>
+                                      );
+                                    })}
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#10231D] bg-[#10231D]/55 text-[#F4F7F2]">
+                                  {/* 1. ราคาประเมินปี 2569 และ 2562 */}
+                                  <tr className="bg-[#65A30D]/15">
+                                    <td className="py-2 px-2.5 font-bold text-[#A3E635]">
+                                      💰 ราคาปี 2569 (บ./ตร.ว.)
+                                      <div className="text-[9.5px] font-normal text-[#F4F7F2]/65">
+                                        (ฐาน AI ปี 2562)
+                                      </div>
+                                    </td>
+                                    {compareResult.items.map((it) => (
+                                      <td
+                                        key={`p_${it.label}`}
+                                        className="py-2 px-2.5 text-right border-l border-[#183D2B]"
+                                      >
+                                        <div className="font-extrabold text-[#A3E635] text-xs">
+                                          ฿{it.predicted_price_sqwah.toLocaleString()}
+                                        </div>
+                                        <div className="text-[9.5px] text-[#F4F7F2]/65">
+                                          (ปี 62: ฿{(it.raw_price_2562_sqwah || it.predicted_price_sqwah).toLocaleString()})
+                                        </div>
+                                      </td>
+                                    ))}
+                                  </tr>
+
+                                  {/* 2. มิติที่ 1: ระบบราง (Transit) + ระยะห่าง เมตร / กม. */}
+                                  <tr>
+                                    <td className="py-2 px-2.5 font-semibold">
+                                      🚆 1. ระบบราง (Transit)
+                                      <div className="text-[9.5px] text-[#F4F7F2]/65">
+                                        ระยะห่าง & คะแนนเรดาร์
+                                      </div>
+                                    </td>
+                                    {compareResult.items.map((it) => {
+                                      const m = Number(it.dist_bts_m || 0);
+                                      const kmText = m >= 1000 ? `${(m / 1000).toFixed(2)} กม.` : `${Math.round(m).toLocaleString()} ม.`;
+                                      const score = it.radar_metrics?.['ระบบราง (Transit)'] || 0;
+                                      return (
+                                        <td
+                                          key={`bts_${it.label}`}
+                                          className="py-2 px-2.5 text-right border-l border-[#183D2B]"
+                                        >
+                                          <div className="font-bold text-[#F4F7F2]">
+                                            {Math.round(m).toLocaleString()} ม.{' '}
+                                            <span className="text-[10px] text-[#A3E635]">({kmText})</span>
+                                          </div>
+                                          <div className="text-[9.5px] text-[#F4F7F2]/75 truncate max-w-[110px] ml-auto">
+                                            สถานี{it.nearest_bts_name}
+                                          </div>
+                                          <div className="text-[9.5px] font-bold text-[#A3E635]">
+                                            เรดาร์: {score}/100 คะแนน
+                                          </div>
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+
+                                  {/* 3. มิติที่ 2: ถนนหลัก (Road) + ระยะห่าง เมตร / กม. */}
+                                  <tr>
+                                    <td className="py-2 px-2.5 font-semibold">
+                                      🛣️ 2. ถนนหลัก (Road)
+                                      <div className="text-[9.5px] text-[#F4F7F2]/65">
+                                        ระยะห่าง & คะแนนเรดาร์
+                                      </div>
+                                    </td>
+                                    {compareResult.items.map((it) => {
+                                      const m = Number(it.dist_road_m || 0);
+                                      const kmText = m >= 1000 ? `${(m / 1000).toFixed(2)} กม.` : `${Math.round(m).toLocaleString()} ม.`;
+                                      const score = it.radar_metrics?.['ถนนหลัก (Road)'] || 0;
+                                      return (
+                                        <td
+                                          key={`rd_${it.label}`}
+                                          className="py-2 px-2.5 text-right border-l border-[#183D2B]"
+                                        >
+                                          <div className="font-bold text-[#F4F7F2]">
+                                            {Math.round(m).toLocaleString()} ม.{' '}
+                                            <span className="text-[10px] text-[#A3E635]">({kmText})</span>
+                                          </div>
+                                          <div className="text-[9.5px] text-[#F4F7F2]/75 truncate max-w-[110px] ml-auto">
+                                            {it.nearest_road_name}
+                                          </div>
+                                          <div className="text-[9.5px] font-bold text-[#A3E635]">
+                                            เรดาร์: {score}/100 คะแนน
+                                          </div>
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+
+                                  {/* 4. มิติที่ 3: ศักยภาพผังเมือง (FAR) */}
+                                  <tr>
+                                    <td className="py-2 px-2.5 font-semibold">
+                                      🏙️ 3. ผังเมือง (FAR)
+                                      <div className="text-[9.5px] text-[#F4F7F2]/65">
+                                        โซนสี & คะแนนเรดาร์
+                                      </div>
+                                    </td>
+                                    {compareResult.items.map((it) => {
+                                      const score = it.radar_metrics?.['ศักยภาพผังเมือง (FAR)'] || 0;
+                                      return (
+                                        <td
+                                          key={`far_${it.label}`}
+                                          className="py-2 px-2.5 text-right border-l border-[#183D2B]"
+                                        >
+                                          <div className="font-bold text-[#F4F7F2]">
+                                            โซน {it.zoning_zone} (FAR {it.zoning_far}:1)
+                                          </div>
+                                          <div className="text-[9.5px] font-bold text-[#A3E635]">
+                                            เรดาร์: {score}/100 คะแนน
+                                          </div>
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+
+                                  {/* 5. มิติที่ 4: เกรดทำเลรวม (WQS) */}
+                                  <tr>
+                                    <td className="py-2 px-2.5 font-semibold">
+                                      ⭐ 4. เกรดทำเลรวม (WQS)
+                                    </td>
+                                    {compareResult.items.map((it) => (
+                                      <td
+                                        key={`wqs_${it.label}`}
+                                        className="py-2 px-2.5 text-right border-l border-[#183D2B]"
+                                      >
+                                        <div className="font-extrabold text-[#A3E635]">
+                                          {it.wqs_score} / 100 คะแนน
+                                        </div>
+                                        <div className="text-[9.5px] text-[#F4F7F2]/75">
+                                          เกรด {it.location_grade}
+                                        </div>
+                                      </td>
+                                    ))}
+                                  </tr>
+
+                                  {/* 6. มิติที่ 5: ความคุ้มค่าลงทุน & พยากรณ์อีก 5 ปี */}
+                                  <tr>
+                                    <td className="py-2 px-2.5 font-semibold">
+                                      📈 5. ความคุ้มค่า & อนาคต
+                                      <div className="text-[9.5px] text-[#F4F7F2]/65">
+                                        CAGR & ราคาอีก 5 ปี (2574)
+                                      </div>
+                                    </td>
+                                    {compareResult.items.map((it) => {
+                                      const score = it.radar_metrics?.['ความคุ้มค่าลงทุน (Value)'] || 0;
+                                      return (
+                                        <td
+                                          key={`val_${it.label}`}
+                                          className="py-2 px-2.5 text-right border-l border-[#183D2B]"
+                                        >
+                                          <div className="font-bold text-[#A3E635]">
+                                            เรดาร์: {score}/100
+                                          </div>
+                                          <div className="text-[10px] font-semibold text-[#F4F7F2]">
+                                            โต +{it.annual_cagr_pct}%/ปี
+                                          </div>
+                                          <div className="text-[9.5px] text-[#F4F7F2]/75">
+                                            ปี 74: ฿{(it.price_in_5_years || 0).toLocaleString()}
+                                          </div>
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+                                </tbody>
+                              </table>
                             </div>
                           </div>
                         )}
