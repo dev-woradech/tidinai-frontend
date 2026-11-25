@@ -126,6 +126,11 @@
       .tidin-district-label::before {
         display: none !important;
       }
+
+      /* Ensure SweetAlert2 always appears on top of all modals and map overlays */
+      .swal2-container {
+        z-index: 20000 !important;
+      }
     </style>
   </head>
   <body>

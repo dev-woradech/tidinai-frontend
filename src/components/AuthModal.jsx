@@ -199,7 +199,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div className="w-full max-w-md rounded-2xl bg-[#10231D] text-[#F4F7F2] border border-[#16834A] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="bg-[#183D2B] px-6 py-4 border-b border-[#16834A]/40 flex items-start justify-between">
