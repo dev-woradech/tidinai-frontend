@@ -424,14 +424,16 @@ export default function LandingPage({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="bg-[#10231D] rounded-2xl p-6 sm:p-8 border border-[#16834A] flex flex-col justify-between">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <div className="bg-[#10231D] rounded-2xl p-5 sm:p-8 border border-[#16834A] flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full bg-[#16834A]/30 text-[#A3E635] text-xs font-bold border border-[#16834A]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="px-3 py-1 rounded-full bg-[#16834A]/30 text-[#A3E635] text-[11px] sm:text-xs font-bold border border-[#16834A] leading-snug">
                     กลุ่มที่ 1 · ใช้งานฟรีไม่ต้องล็อกอิน (Guest Access)
                   </span>
-                  <i className="fa-solid fa-users text-2xl text-[#16834A]"></i>
+                  <div className="w-9 h-9 rounded-xl bg-[#183D2B] border border-[#16834A]/40 flex items-center justify-center shrink-0">
+                    <i className="fa-solid fa-users text-base sm:text-lg text-[#16834A]"></i>
+                  </div>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-[#F4F7F2]">
                   👤 สำหรับบุคคลธรรมดา / ประชาชนทั่วไป
@@ -442,25 +444,25 @@ export default function LandingPage({
 
                 <ul className="space-y-2.5 text-xs sm:text-sm pt-2">
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-map-pin text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-map-pin text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>Interactive Pin & Predict:</strong> คลิกปักหมุดจุดใดก็ได้บนแผนที่เพื่อดูราคาประเมินต่อตารางวา (ทั้งฐานปี 2562 และราคาปรับปรุงปี 2569) พร้อมตีกรอบ 1 ตร.ว. ทันที
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-draw-polygon text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-draw-polygon text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>วาดกรอบที่ดินคำนวณ ไร่-งาน-ตารางวา:</strong> ตีเส้นขอบเขตแปลงที่ดินบนภาพถ่ายดาวเทียม คำนวณเนื้อที่ไทยและมูลค่ารวมทั้งแปลงอัตโนมัติ
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-calculator text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-calculator text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>คำนวณค่าโอนและภาษีที่ดิน:</strong> ประมาณการค่าธรรมเนียมการโอน 2%, อากรแสตมป์ และภาษีที่ดินรายปีตามประเภทการใช้ประโยชน์
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-magnifying-glass-location text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-magnifying-glass-location text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>ค้นหาด้วยเลขที่ดิน / ระวาง:</strong> รองรับการค้นหาแปลงที่ดินจากเลขที่ดิน (LAND_NO) หรือรหัสระวาง UTM
                     </span>
@@ -470,20 +472,22 @@ export default function LandingPage({
 
               <button
                 onClick={() => onEnterMap('citizen')}
-                className="mt-6 w-full py-3.5 rounded-xl bg-[#65A30D] hover:bg-[#16834A] text-[#F4F7F2] font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg"
+                className="mt-6 w-full py-3.5 px-4 sm:px-5 rounded-xl bg-[#65A30D] hover:bg-[#16834A] text-[#F4F7F2] font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2.5 shadow-lg overflow-hidden"
               >
-                <span>เข้าใช้งานโหมดประชาชนทั่วไปทันที (ไม่ต้อง Login)</span>
-                <i className="fa-solid fa-arrow-right"></i>
+                <span className="truncate">เข้าใช้งานโหมดประชาชนทั่วไปทันที</span>
+                <i className="fa-solid fa-arrow-right shrink-0"></i>
               </button>
             </div>
 
-            <div className="bg-[#10231D] rounded-2xl p-6 sm:p-8 border-2 border-[#A3E635]/70 flex flex-col justify-between relative">
+            <div className="bg-[#10231D] rounded-2xl p-5 sm:p-8 border-2 border-[#A3E635]/70 flex flex-col justify-between relative">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full bg-[#65A30D]/40 text-[#A3E635] text-xs font-bold border border-[#A3E635]/60">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="px-3 py-1 rounded-full bg-[#65A30D]/40 text-[#A3E635] text-[11px] sm:text-xs font-bold border border-[#A3E635]/60 leading-snug">
                     กลุ่มที่ 2 · ยืนยันตัวตนสำหรับธุรกิจ (Investor Pro Auth)
                   </span>
-                  <i className="fa-solid fa-briefcase text-2xl text-[#A3E635]"></i>
+                  <div className="w-9 h-9 rounded-xl bg-[#183D2B] border border-[#A3E635]/40 flex items-center justify-center shrink-0">
+                    <i className="fa-solid fa-briefcase text-base sm:text-lg text-[#A3E635]"></i>
+                  </div>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-[#F4F7F2]">
                   💼 สำหรับกลุ่มนายทุน / นักลงทุนและธุรกิจอสังหาฯ
@@ -494,25 +498,25 @@ export default function LandingPage({
 
                 <ul className="space-y-2.5 text-xs sm:text-sm pt-2">
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-scale-balanced text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-scale-balanced text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>Multi-Pin Location Comparator:</strong> ปักหมุดเปรียบเทียบทำเล 2–3 จุดแบบเคียงข้างกัน พร้อมกราฟ Radar 5 มิติและการ์ดเจาะลึกคะแนน
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-filter-circle-dollar text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-filter-circle-dollar text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>Smart Undervalued Screener:</strong> คัดกรองแปลงที่ดินที่ราคาประเมินยังต่ำกว่าศักยภาพทำเลจริง ตามงบประมาณ ระยะรถไฟฟ้า และค่า FAR
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-wand-magic-sparkles text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-wand-magic-sparkles text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>Future Price Confidence Interval (1–10 ปี) & What-If Simulator:</strong> พยากรณ์ช่วงราคาที่ดินล่วงหน้า 3–10 ปี (Conservative / Base / Optimistic) และจำลองราคาใหม่หากมีสถานีรถไฟฟ้าตัดผ่าน
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <i className="fa-solid fa-bookmark text-[#A3E635] mt-1"></i>
+                    <i className="fa-solid fa-bookmark text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
                       <strong>Explainable AI & Investment Watchlist:</strong> วิเคราะห์น้ำหนักปัจจัยบวก-ลบต่อราคา และบันทึกแปลงเป้าหมายเก็บไว้ในบัญชีผู้ใช้บน Cloud Database
                     </span>
@@ -522,10 +526,10 @@ export default function LandingPage({
 
               <button
                 onClick={() => onEnterMap('investor')}
-                className="mt-6 w-full py-3.5 rounded-xl bg-[#A3E635] hover:bg-[#65A30D] text-[#10231D] hover:text-[#F4F7F2] font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg"
+                className="mt-6 w-full py-3.5 px-4 sm:px-5 rounded-xl bg-[#A3E635] hover:bg-[#65A30D] text-[#10231D] hover:text-[#F4F7F2] font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2.5 shadow-lg overflow-hidden"
               >
-                <span>เข้าสู่โหมดนักลงทุนและธุรกิจ (Investor Pro)</span>
-                <i className="fa-solid fa-arrow-right"></i>
+                <span className="truncate">เข้าสู่โหมดนักลงทุนและธุรกิจ</span>
+                <i className="fa-solid fa-arrow-right shrink-0"></i>
               </button>
             </div>
           </div>
