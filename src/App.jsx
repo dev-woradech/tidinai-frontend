@@ -4,10 +4,11 @@ import Navbar from './components/Navbar';
 import AuthModal from './components/AuthModal';
 import LandingPage from './pages/LandingPage';
 import MapWorkspace from './pages/MapWorkspace';
+import DashboardPage from './pages/DashboardPage';
 import AboutPage from './pages/AboutPage';
 
 export default function App() {
-  const [activePage, setActivePage] = useState('landing'); // 'landing' | 'map' | 'about'
+  const [activePage, setActivePage] = useState('landing'); // 'landing' | 'map' | 'dashboard' | 'about'
   const [role, setRole] = useState('citizen'); // 'citizen' | 'investor'
   const [user, setUser] = useState(() => {
     try {
@@ -29,9 +30,6 @@ export default function App() {
       .catch((err) => console.error('Overview load warning:', err));
   }, []);
 
-  // การสลับ Role:
-  // - บุคคลธรรมดา (citizen): เข้าใช้งานได้ทันทีไม่ต้องล็อกอิน
-  // - กลุ่มนายทุน/ธุรกิจ (investor): ต้องผ่านระบบ Authentication ก่อน
   const handleSelectRole = (targetRole) => {
     if (targetRole === 'investor' && !user) {
       setPendingRoleAfterAuth('investor');
@@ -77,7 +75,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7F2] text-[#10231D]">
+    <div
+      className={`flex flex-col bg-[#F4F7F2] text-[#10231D] ${
+        activePage === 'map' ? 'h-screen overflow-hidden' : 'min-h-screen'
+      }`}
+    >
       <Navbar
         activePage={activePage}
         setActivePage={setActivePage}
@@ -91,12 +93,13 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="flex-1">
+      <main className={`flex-1 ${activePage === 'map' ? 'min-h-0 flex flex-col' : ''}`}>
         {activePage === 'landing' && (
           <LandingPage
             overview={overviewData}
             onEnterMap={handleEnterMapWithRole}
             onJumpDistrict={handleJumpDistrict}
+            onOpenDashboard={() => setActivePage('dashboard')}
           />
         )}
 
@@ -110,6 +113,14 @@ export default function App() {
               setAuthModalOpen(true);
             }}
             initialCenter={mapCenter}
+          />
+        )}
+
+        {activePage === 'dashboard' && (
+          <DashboardPage
+            overview={overviewData}
+            onEnterMap={handleEnterMapWithRole}
+            onJumpDistrict={handleJumpDistrict}
           />
         )}
 

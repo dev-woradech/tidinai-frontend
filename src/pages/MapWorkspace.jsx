@@ -366,7 +366,11 @@ export default function MapWorkspace({
     drawLayerGroupRef.current = L.layerGroup().addTo(map);
 
     map.on('zoomend', () => {
-      setCurrentZoom(map.getZoom());
+      const z = map.getZoom();
+      setCurrentZoom(z);
+      if (boundariesGeoJsonRef.current) {
+        renderDistrictBoundaries(boundariesGeoJsonRef.current, selectedDistrictRef.current);
+      }
     });
 
     map.on('mousemove', (e) => {
@@ -566,16 +570,17 @@ export default function MapWorkspace({
         },
       }).addTo(boundaryLayerGroupRef.current);
 
-      // ป้ายชื่อเขตประจำโซน
+      // ป้ายชื่อเขตประจำโซน (แสดงเฉพาะเมื่อซูมมุมกว้าง < 14 เพื่อไม่ให้บังหมุดและป้ายราคา 1 ตร.ว.)
       const center = feat.properties?.center;
-      if (center && center.lat && center.lon) {
+      const curZ = map.getZoom ? map.getZoom() : 14;
+      if (center && center.lat && center.lon && curZ < 14) {
         const labelMarker = L.marker([center.lat, center.lon], {
           interactive: false,
           icon: L.divIcon({
             className: 'tidin-district-badge-icon',
-            html: `<div class="tidin-district-label">📍 เขต${distName} (พื้นที่ให้บริการ)</div>`,
-            iconSize: [160, 26],
-            iconAnchor: [80, 13],
+            html: `<div class="tidin-district-label">📍 เขต${distName}</div>`,
+            iconSize: [110, 22],
+            iconAnchor: [55, 11],
           }),
         });
         labelMarker.addTo(boundaryLayerGroupRef.current);
@@ -1242,11 +1247,11 @@ export default function MapWorkspace({
 
         const pinIcon = L.divIcon({
           className: 'custom-tidin-pin',
-          html: `<div style="width:36px;height:36px;border-radius:50%;background:#10231D;border:3px solid #A3E635;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(163,230,53,0.95);color:#A3E635;font-size:17px;">
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:#10231D;border:2.5px solid #A3E635;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(163,230,53,0.95);color:#A3E635;font-size:13px;">
             <i class="fa-solid fa-location-dot"></i>
           </div>`,
-          iconSize: [36, 36],
-          iconAnchor: [18, 18],
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
         });
         pinMarkerRef.current = L.marker([finalLat, finalLon], { icon: pinIcon }).addTo(map);
 
@@ -1543,13 +1548,32 @@ export default function MapWorkspace({
     compare: `คลิกปักหมุดเปรียบเทียบทำเลสูงสุด 3 จุด (${comparePins.length}/3 หมุด)`,
   };
 
+  const showFullLegalDisclaimerModal = () => {
+    const Swal = window.Swal;
+    const detailText =
+      'ผลการประเมินและการคาดการณ์แนวโน้มราคาในอนาคตจัดทำขึ้นเพื่อเป็นข้อมูลอ้างอิงเบื้องต้นเท่านั้น ไม่ถือเป็นคำแนะนำทางการเงิน การลงทุน หรือการรับรองมูลค่าทรัพย์สินตามกฎหมาย มูลค่าซื้อขายจริงอาจเปลี่ยนแปลงได้ตามสภาพคล่อง สภาพเศรษฐกิจมหภาค นโยบายภาครัฐ และรายละเอียดเฉพาะของแปลงที่ดิน ผู้พัฒนาแพลตฟอร์มขอสงวนสิทธิ์ไม่รับผิดชอบต่อความเสียหายใดๆ ที่เกิดจากการนำข้อมูลนี้ไปใช้อ้างอิง';
+    if (Swal) {
+      Swal.fire({
+        icon: 'info',
+        title: 'ข้อจำกัดความรับผิดชอบทางกฎหมาย (Legal Disclaimer)',
+        html: `<div style="font-size:13.5px;color:#F4F7F2;line-height:1.7;text-align:left;">${detailText}</div>`,
+        background: '#10231D',
+        color: '#F4F7F2',
+        confirmButtonColor: '#65A30D',
+        confirmButtonText: 'รับทราบ',
+      });
+    } else {
+      alert(detailText);
+    }
+  };
+
   return (
-    <div className="relative w-full h-[calc(100vh-100px)] md:h-[calc(100vh-64px)] bg-[#10231D] overflow-hidden flex flex-row">
+    <div className="relative w-full flex-1 min-h-0 bg-[#10231D] overflow-hidden flex flex-row">
       {/* ================================================================== */}
-      {/* COLLAPSIBLE LEFT CONTROL & ANALYTICS SIDEBAR (Overlay Drawer on Mobile, Side Panel on Desktop) */}
+      {/* COLLAPSIBLE LEFT CONTROL & ANALYTICS SIDEBAR (Full-Width on Mobile, Side Panel on Desktop) */}
       {/* ================================================================== */}
       {isSidebarOpen && (
-        <aside className="absolute lg:relative inset-y-0 left-0 w-[92vw] sm:w-[400px] lg:w-[410px] xl:w-[440px] h-full bg-[#10231D] text-[#F4F7F2] border-r border-[#183D2B] flex flex-col z-[600] lg:z-20 shadow-2xl shrink-0 transition-all">
+        <aside className="absolute lg:relative inset-0 lg:inset-auto w-full sm:w-[410px] lg:w-[420px] xl:w-[445px] h-full bg-[#10231D] text-[#F4F7F2] border-r border-[#183D2B] flex flex-col z-[600] lg:z-20 shadow-2xl shrink-0 transition-all">
           {/* 1. Search Bar & District Boundary Filter + Collapse Button */}
           <div className="p-3 bg-[#183D2B] border-b border-[#16834A]/40 space-y-2">
             <div className="flex items-center justify-between">
@@ -1560,11 +1584,12 @@ export default function MapWorkspace({
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(false)}
-                className="px-2.5 py-1 rounded-lg bg-[#10231D] hover:bg-[#65A30D] text-[#F4F7F2] text-[11px] font-bold flex items-center gap-1 border border-[#16834A]/50 transition-all"
+                className="px-3 py-1 rounded-lg bg-[#65A30D] lg:bg-[#10231D] hover:bg-[#16834A] text-[#F4F7F2] text-[11px] font-bold flex items-center gap-1.5 border border-[#A3E635]/60 transition-all shadow"
                 title="พับเก็บแผงด้านซ้ายเพื่อดูแผนที่เต็มจอ"
               >
-                <i className="fa-solid fa-angles-left text-[#A3E635]"></i>
-                <span>พับเก็บ</span>
+                <i className="fa-solid fa-map-location-dot lg:fa-angles-left text-[#A3E635]"></i>
+                <span className="lg:hidden">ดูแผนที่เต็มจอ</span>
+                <span className="hidden lg:inline">พับเก็บ</span>
               </button>
             </div>
 
@@ -1704,40 +1729,40 @@ export default function MapWorkspace({
                   </span>
                 </div>
 
-                {/* Dual Price Comparison Cards: Raw AI (2562) vs Adjusted Current (2569) */}
-                <div className="grid grid-cols-2 gap-2.5">
+                {/* Dual Price Comparison Cards: Raw AI (2562) vs Adjusted Current (2569) (Mobile Non-Wrapping Fix!) */}
+                <div className="grid grid-cols-2 gap-2">
                   {/* Left: Raw AI Price (Base Year 2562) */}
-                  <div className="bg-[#10231D] rounded-xl p-3 border border-[#16834A]/60 flex flex-col justify-between">
+                  <div className="bg-[#10231D] rounded-xl p-2.5 sm:p-3 border border-[#16834A]/60 flex flex-col justify-between min-w-0">
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#183D2B] text-[#F4F7F2]/80">
-                          ฐานข้อมูลปี พ.ศ. 2562
-                        </span>
-                      </div>
+                      <span className="inline-block text-[9.5px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#183D2B] text-[#F4F7F2]/80">
+                        ฐานข้อมูลปี พ.ศ. 2562
+                      </span>
                       <div className="text-[11px] text-[#F4F7F2]/75 mt-1">
                         ราคาประเมิน AI ดิบ
                       </div>
                     </div>
-                    <div className="mt-1">
-                      <div className="text-xl font-extrabold text-[#F4F7F2] tracking-tight">
-                        ฿{price2562.toLocaleString()}
-                        <span className="text-[10px] font-normal text-[#F4F7F2]/60"> /ตร.ว.</span>
+                    <div className="mt-1.5">
+                      <div className="flex items-baseline gap-1 whitespace-nowrap">
+                        <span className="text-base sm:text-xl font-extrabold text-[#F4F7F2] tracking-tight">
+                          ฿{price2562.toLocaleString()}
+                        </span>
+                        <span className="text-[10px] font-normal text-[#F4F7F2]/60">/ตร.ว.</span>
                       </div>
-                      <div className="text-[10px] text-[#F4F7F2]/55 mt-0.5">
+                      <div className="text-[9.5px] sm:text-[10px] text-[#F4F7F2]/55 mt-0.5 truncate">
                         พยากรณ์ตรงจาก LightGBM
                       </div>
                     </div>
                   </div>
 
                   {/* Right: Adjusted Current Price (Year 2569) */}
-                  <div className="bg-[#10231D] rounded-xl p-3 border-2 border-[#A3E635] shadow-md flex flex-col justify-between relative">
+                  <div className="bg-[#10231D] rounded-xl p-2.5 sm:p-3 border-2 border-[#A3E635] shadow-md flex flex-col justify-between relative min-w-0">
                     <div>
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#65A30D] text-[#F4F7F2]">
+                        <span className="text-[9.5px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#65A30D] text-[#F4F7F2] whitespace-nowrap">
                           ปัจจุบัน พ.ศ. 2569
                         </span>
                         {infAdj && (
-                          <span className="text-[10px] font-extrabold text-[#A3E635]">
+                          <span className="text-[9.5px] sm:text-[10px] font-extrabold text-[#A3E635] whitespace-nowrap">
                             +{infAdj.total_growth_pct}%
                           </span>
                         )}
@@ -1746,12 +1771,14 @@ export default function MapWorkspace({
                         ราคาประเมินปรับปรุง
                       </div>
                     </div>
-                    <div className="mt-1">
-                      <div className="text-xl sm:text-2xl font-extrabold text-[#A3E635] tracking-tight">
-                        ฿{price2569.toLocaleString()}
-                        <span className="text-[10px] font-normal text-[#F4F7F2]/70"> /ตร.ว.</span>
+                    <div className="mt-1.5">
+                      <div className="flex items-baseline gap-1 whitespace-nowrap">
+                        <span className="text-base sm:text-xl font-extrabold text-[#A3E635] tracking-tight">
+                          ฿{price2569.toLocaleString()}
+                        </span>
+                        <span className="text-[10px] font-normal text-[#F4F7F2]/70">/ตร.ว.</span>
                       </div>
-                      <div className="text-[10px] text-[#F4F7F2]/75 mt-0.5">
+                      <div className="text-[9.5px] sm:text-[10px] text-[#F4F7F2]/75 mt-0.5 truncate">
                         รวมเงินเฟ้อ/เงินฝืด + ทำเล
                       </div>
                     </div>
@@ -2148,48 +2175,98 @@ export default function MapWorkspace({
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#16834A]">
-                            FUTURE PRICE PROJECTION (1–10 YEARS FROM 2569)
+                            FUTURE PRICE CONFIDENCE INTERVAL (1–10 YEARS)
                           </span>
                           <h4 className="text-sm font-extrabold text-[#10231D]">
-                            คาดการณ์แนวโน้มราคาที่ดินในอนาคต 10 ปี
+                            คาดการณ์ช่วงราคาที่ดินในอนาคต 3, 5 และ 10 ปี
                           </h4>
                           <div className="text-[11px] text-[#183D2B] font-semibold mt-0.5">
-                            📌 คำนวณต่อยอดจาก <span className="text-[#16834A] underline">ราคาประเมินปรับปรุงปี พ.ศ. 2569</span> (ฐานเริ่มต้น ฿{price2569.toLocaleString()}/ตร.ว.)
+                            📌 คำนวณจากฐาน <span className="text-[#16834A] underline">ราคาปรับปรุงปี 2569</span> (฿{price2569.toLocaleString()}/ตร.ว.) ± ความผันผวนตลาด (σ = 1.5%)
                           </div>
                         </div>
                         <span className="px-2.5 py-1 rounded-lg bg-[#10231D] text-[#A3E635] text-xs font-bold shrink-0">
-                          CAGR +{valuationData.investor_analytics.future_forecast.annual_cagr_pct}%/ปี
+                          Base CAGR +{valuationData.investor_analytics.future_forecast.annual_cagr_pct}%/ปี
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className="bg-white p-2.5 rounded-xl border border-gray-200">
-                          <div className="text-[10px] text-gray-500 font-semibold">อีก 3 ปี (พ.ศ. 2572)</div>
-                          <div className="text-sm font-extrabold text-[#10231D] mt-0.5">
-                            ฿{valuationData.investor_analytics.future_forecast.price_in_3_years.toLocaleString()}
-                          </div>
-                          <div className="text-[9.5px] text-[#16834A] font-bold">
-                            +{Math.round(((valuationData.investor_analytics.future_forecast.price_in_3_years - price2569) / Math.max(1, price2569)) * 100)}% จากปี 69
-                          </div>
-                        </div>
-                        <div className="bg-white p-2.5 rounded-xl border border-gray-200">
-                          <div className="text-[10px] text-gray-500 font-semibold">อีก 5 ปี (พ.ศ. 2574)</div>
-                          <div className="text-sm font-extrabold text-[#16834A] mt-0.5">
-                            ฿{valuationData.investor_analytics.future_forecast.price_in_5_years.toLocaleString()}
-                          </div>
-                          <div className="text-[9.5px] text-[#16834A] font-bold">
-                            +{Math.round(((valuationData.investor_analytics.future_forecast.price_in_5_years - price2569) / Math.max(1, price2569)) * 100)}% จากปี 69
-                          </div>
-                        </div>
-                        <div className="bg-[#10231D] p-2.5 rounded-xl">
-                          <div className="text-[10px] text-[#F4F7F2]/70 font-semibold">อีก 10 ปี (พ.ศ. 2579)</div>
-                          <div className="text-sm font-extrabold text-[#A3E635] mt-0.5">
-                            ฿{valuationData.investor_analytics.future_forecast.price_in_10_years.toLocaleString()}
-                          </div>
-                          <div className="text-[9.5px] text-[#A3E635] font-bold">
-                            +{valuationData.investor_analytics.future_forecast.ten_year_gain_pct}% จากปี 69
-                          </div>
-                        </div>
+                      {/* การ์ดแสดงช่วงราคาความผันผวน (Confidence Interval: Conservative - Optimistic + Base Case) */}
+                      <div className="space-y-2">
+                        {[
+                          { key: '3', label: 'อีก 3 ปี (พ.ศ. 2572)', fallbackPrice: valuationData.investor_analytics.future_forecast.price_in_3_years, isDark: false },
+                          { key: '5', label: 'อีก 5 ปี (พ.ศ. 2574)', fallbackPrice: valuationData.investor_analytics.future_forecast.price_in_5_years, isDark: false },
+                          { key: '10', label: 'อีก 10 ปี (พ.ศ. 2579)', fallbackPrice: valuationData.investor_analytics.future_forecast.price_in_10_years, isDark: true },
+                        ].map((h) => {
+                          const ciObj = valuationData.investor_analytics.future_forecast.confidence_intervals?.[h.key];
+                          const tNum = Number(h.key);
+                          const baseG = (valuationData.investor_analytics.future_forecast.annual_cagr_pct || 5.5) / 100;
+                          const spread = 0.015 * Math.sqrt(tNum / 5.0);
+                          const pLow =
+                            ciObj?.price_low ||
+                            Math.round((price2569 * Math.pow(1 + Math.max(0, baseG - spread), tNum)) / 100) * 100;
+                          const pBase = ciObj?.price_base || h.fallbackPrice;
+                          const pHigh =
+                            ciObj?.price_high ||
+                            Math.round((price2569 * Math.pow(1 + baseG + spread, tNum)) / 100) * 100;
+                          const pctLow =
+                            ciObj?.pct_low ??
+                            Number((((pLow - price2569) / Math.max(1, price2569)) * 100).toFixed(1));
+                          const pctHigh =
+                            ciObj?.pct_high ??
+                            Number((((pHigh - price2569) / Math.max(1, price2569)) * 100).toFixed(1));
+
+                          return (
+                            <div
+                              key={h.key}
+                              className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 ${
+                                h.isDark
+                                  ? 'bg-[#10231D] text-[#F4F7F2] border-[#16834A]'
+                                  : 'bg-white text-[#10231D] border-gray-200'
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={`text-xs font-extrabold ${
+                                      h.isDark ? 'text-[#A3E635]' : 'text-[#183D2B]'
+                                    }`}
+                                  >
+                                    {h.label}
+                                  </span>
+                                  <span
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                      h.isDark
+                                        ? 'bg-[#183D2B] text-[#A3E635]'
+                                        : 'bg-[#F4F7F2] text-[#16834A]'
+                                    }`}
+                                  >
+                                    +{pctLow}% ถึง +{pctHigh}% จากปี 69
+                                  </span>
+                                </div>
+                                <div
+                                  className={`text-[11px] mt-0.5 ${
+                                    h.isDark ? 'text-[#F4F7F2]/75' : 'text-gray-600'
+                                  }`}
+                                >
+                                  ค่ากลาง (Base Case):{' '}
+                                  <strong className={h.isDark ? 'text-[#F4F7F2]' : 'text-[#10231D]'}>
+                                    ฿{pBase.toLocaleString()} /ตร.ว.
+                                  </strong>
+                                </div>
+                              </div>
+
+                              <div className="sm:text-right">
+                                <div className="text-[10px] opacity-75">ช่วงราคาคาดการณ์ (ต่ำสุด – สูงสุด)</div>
+                                <div
+                                  className={`text-sm sm:text-base font-extrabold whitespace-nowrap ${
+                                    h.isDark ? 'text-[#A3E635]' : 'text-[#16834A]'
+                                  }`}
+                                >
+                                  ฿{pLow.toLocaleString()} – ฿{pHigh.toLocaleString()}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -2705,6 +2782,32 @@ export default function MapWorkspace({
                     </div>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* LEGAL DISCLAIMER FOOTER (Placed at the bottom of the valuation sidebar per valuation_feedback_and_specs.md) */}
+            {valuationData && (
+              <div className="bg-[#183D2B]/80 rounded-xl p-3 border border-[#16834A]/40 text-[11px] text-[#F4F7F2]/75 leading-relaxed space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[#A3E635] flex items-center gap-1.5">
+                    <i className="fa-solid fa-scale-balanced"></i>
+                    <span>หมายเหตุและข้อจำกัดความรับผิดชอบ</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={showFullLegalDisclaimerModal}
+                    className="px-2 py-0.5 rounded bg-[#10231D] hover:bg-[#65A30D] text-[#A3E635] hover:text-[#F4F7F2] text-[10px] font-bold flex items-center gap-1 transition-all shrink-0"
+                    title="คลิกเพื่ออ่านข้อจำกัดความรับผิดชอบฉบับเต็ม"
+                  >
+                    <i className="fa-solid fa-circle-info"></i>
+                    <span>รายละเอียดเต็ม</span>
+                  </button>
+                </div>
+                <p>
+                  ตัวเลขดังกล่าวเป็นการประมาณการทางสถิติด้วยแบบจำลอง AI โดยอ้างอิงจากข้อมูลฐานในอดีต อัตราเงินเฟ้อ (CPI) และแนวโน้มการพัฒนาทำเล ภายใต้สมมติฐานสภาพเศรษฐกิจปกติ{' '}
+                  <strong className="text-[#F4F7F2]">มิใช่ราคาประเมินราชการหรือราคาซื้อขายจริง</strong>{' '}
+                  ผู้ใช้งานควรใช้ข้อมูลนี้เพื่อประกอบการตัดสินใจเบื้องต้นเท่านั้น
+                </p>
               </div>
             )}
           </div>
