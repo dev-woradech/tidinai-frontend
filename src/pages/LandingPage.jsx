@@ -136,13 +136,12 @@ export default function LandingPage({
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#F4F7F2]/80 leading-relaxed max-w-2xl">
-                ทลายข้อจำกัดของระบบราชการเดิมที่ต้องใช้เลขโฉนดและรอรอบประเมินนานถึง 4 ปี —{' '}
+              <p className="text-sm sm:text-base text-[#F4F7F2]/85 leading-relaxed max-w-2xl">
+                ไม่ต้องใช้เลขโฉนด ไม่ต้องรอรอบประเมิน 4 ปี —{' '}
                 <strong className="text-[#A3E635]">
-                  “แค่เปิดแผนที่ จิ้มหมุดหรือวาดกรอบแปลงที่ดินตรงไหน ก็รู้ราคากลางและคำนวณ ไร่-งาน-ตารางวา ได้ทันที”
+                  แค่จิ้มหมุดหรือวาดกรอบที่ดินบนแผนที่ รู้ราคากลางและคำนวณ ไร่-งาน-ตารางวา ได้ทันที
                 </strong>{' '}
-                ขับเคลื่อนด้วยโมเดลปัญญาประดิษฐ์ <strong className="text-[#F4F7F2]">LightGBM Regressor</strong>{' '}
-                ที่ผสานข้อมูลรถไฟฟ้า ถนนสายหลัก และผังเมืองรวม กทม. แบบ Real-time
+                ด้วย AI ที่เชื่อมข้อมูลรถไฟฟ้า ถนนสายหลัก และผังเมือง กทม.
               </p>
 
               {/* Dual-Role Call to Action Card */}
@@ -309,10 +308,10 @@ export default function LandingPage({
               BANGKOK URBAN CONTINUUM VALUATION BENCHMARK
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#10231D] mt-1">
-              ภาพรวมฐานข้อมูลราคาประเมินที่ดินแยกตามบริบทเมือง (4 เขตตัวแทน)
+              ราคาที่ดิน กทม. ต่างกันแค่ไหน? (เทียบ 4 เขตตัวแทน)
             </h2>
             <p className="text-sm text-[#183D2B]/80 mt-1">
-              สรุปข้อมูลราคาประเมินเฉลี่ย ช่วงราคากลาง และศักยภาพทำเลในฐานข้อมูล 282,161 แปลง คลิกที่การ์ดเพื่อเปิดสำรวจบนแผนที่ทันที
+              จากฐานข้อมูล 282,161 แปลง คลิกที่เขตที่สนใจเพื่อเปิดดูราคาบนแผนที่ทันที
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -433,36 +432,37 @@ export default function LandingPage({
                     <i className="fa-solid fa-users text-base sm:text-lg text-[#16834A]"></i>
                   </div>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#F4F7F2]">
-                  👤 สำหรับบุคคลธรรมดา / ประชาชนทั่วไป
+                <h3 className="text-xl sm:text-2xl font-bold text-[#F4F7F2] flex items-center gap-2.5">
+                  <i className="fa-solid fa-user text-[#A3E635]"></i>
+                  <span>สำหรับประชาชนทั่วไป</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-[#F4F7F2]/80 leading-relaxed">
-                  เหมาะสำหรับผู้ซื้อ-ผู้ขายที่ดิน และประชาชนทั่วไปที่ต้องการตรวจสอบราคากลางเบื้องต้นอย่างรวดเร็วโดยไม่ต้องมีเอกสารสิทธิ์โฉนดที่ดินในมือ
+                  เช็กราคากลางที่ดินเบื้องต้นได้รวดเร็ว โดยไม่ต้องมีโฉนดในมือ
                 </p>
 
                 <ul className="space-y-2.5 text-xs sm:text-sm pt-2">
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-map-pin text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>Interactive Pin & Predict:</strong> คลิกปักหมุดจุดใดก็ได้บนแผนที่เพื่อดูราคาประเมินต่อตารางวา (ทั้งฐานปี 2562 และราคาปรับปรุงปี 2569) พร้อมตีกรอบ 1 ตร.ว. ทันที
+                      <strong>จิ้มหมุดรู้ราคาทันที:</strong> ดูราคาต่อตารางวา (ปี 2562 และปรับปรุงปี 2569) พร้อมกรอบ 1 ตร.ว.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-draw-polygon text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>วาดกรอบที่ดินคำนวณ ไร่-งาน-ตารางวา:</strong> ตีเส้นขอบเขตแปลงที่ดินบนภาพถ่ายดาวเทียม คำนวณเนื้อที่ไทยและมูลค่ารวมทั้งแปลงอัตโนมัติ
+                      <strong>วาดกรอบคำนวณ ไร่-งาน-วา:</strong> ตีกรอบแปลงบนภาพดาวเทียม คำนวณมูลค่ารวมอัตโนมัติ
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-calculator text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>คำนวณค่าโอนและภาษีที่ดิน:</strong> ประมาณการค่าธรรมเนียมการโอน 2%, อากรแสตมป์ และภาษีที่ดินรายปีตามประเภทการใช้ประโยชน์
+                      <strong>คำนวณค่าโอนและภาษีที่ดิน:</strong> ประมาณการค่าโอน 2%, อากรแสตมป์ และภาษีรายปี
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-magnifying-glass-location text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>ค้นหาด้วยเลขที่ดิน / ระวาง:</strong> รองรับการค้นหาแปลงที่ดินจากเลขที่ดิน (LAND_NO) หรือรหัสระวาง UTM
+                      <strong>ค้นหาเลขที่ดิน / ระวาง:</strong> ค้นหาพิกัดจากเลขที่ดิน, ชื่อสถานี หรือรหัสระวาง
                     </span>
                   </li>
                 </ul>
@@ -487,36 +487,37 @@ export default function LandingPage({
                     <i className="fa-solid fa-briefcase text-base sm:text-lg text-[#A3E635]"></i>
                   </div>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#F4F7F2]">
-                  💼 สำหรับกลุ่มนายทุน / นักลงทุนและธุรกิจอสังหาฯ
+                <h3 className="text-xl sm:text-2xl font-bold text-[#F4F7F2] flex items-center gap-2.5">
+                  <i className="fa-solid fa-briefcase text-[#A3E635]"></i>
+                  <span>สำหรับนักลงทุนและธุรกิจอสังหาฯ</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-[#F4F7F2]/80 leading-relaxed">
-                  เครื่องมือตัดสินใจเชิงกลยุทธ์สำหรับนักลงทุน นายหน้า และผู้พัฒนาโครงการ เพื่อค้นหาทำเลศักยภาพสูง เปรียบเทียบความคุ้มค่า และจำลองมูลค่าในอนาคต
+                  เครื่องมือวิเคราะห์เชิงลึกสำหรับเทียบทำเล คัดกรองแปลงคุ้มค่า และประเมินแนวโน้มอนาคต
                 </p>
 
                 <ul className="space-y-2.5 text-xs sm:text-sm pt-2">
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-scale-balanced text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>Multi-Pin Location Comparator:</strong> ปักหมุดเปรียบเทียบทำเล 2–3 จุดแบบเคียงข้างกัน พร้อมกราฟ Radar 5 มิติและการ์ดเจาะลึกคะแนน
+                      <strong>เปรียบเทียบทำเล 2–3 จุด:</strong> เทียบศักยภาพ 5 มิติด้วยกราฟเรดาร์และการ์ดคะแนนละเอียด
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-filter-circle-dollar text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>Smart Undervalued Screener:</strong> คัดกรองแปลงที่ดินที่ราคาประเมินยังต่ำกว่าศักยภาพทำเลจริง ตามงบประมาณ ระยะรถไฟฟ้า และค่า FAR
+                      <strong>คัดกรองแปลงที่ดินคุ้มค่า:</strong> กรองแปลงที่ราคายังต่ำกว่าศักยภาพตามงบ ระยะ BTS และ FAR
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-wand-magic-sparkles text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>Future Price Confidence Interval (1–10 ปี) & What-If Simulator:</strong> พยากรณ์ช่วงราคาที่ดินล่วงหน้า 3–10 ปี (Conservative / Base / Optimistic) และจำลองราคาใหม่หากมีสถานีรถไฟฟ้าตัดผ่าน
+                      <strong>พยากรณ์ 10 ปี &amp; จำลอง What-If:</strong> ดูช่วงราคาอนาคต 3 ระดับ และจำลองผลเมื่อมีรถไฟฟ้าตัดผ่าน
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <i className="fa-solid fa-bookmark text-[#A3E635] mt-1 shrink-0"></i>
                     <span>
-                      <strong>Explainable AI & Investment Watchlist:</strong> วิเคราะห์น้ำหนักปัจจัยบวก-ลบต่อราคา และบันทึกแปลงเป้าหมายเก็บไว้ในบัญชีผู้ใช้บน Cloud Database
+                      <strong>บันทึกพอร์ตที่ดินบน Cloud:</strong> เก็บแปลงเป้าหมายไว้ในบัญชีผู้ใช้พร้อมวิเคราะห์ปัจจัยบวก-ลบ
                     </span>
                   </li>
                 </ul>
@@ -545,11 +546,10 @@ export default function LandingPage({
                 TRANSPARENT AI VALUATION FACTORS
               </span>
               <h3 className="text-2xl font-extrabold text-[#10231D]">
-                ทรัพยากรและปัจจัยทำเลที่โมเดล LightGBM ใช้คำนวณราคา
+                AI ใช้ปัจจัยอะไรบ้างในการประเมินราคาที่ดิน?
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                เมื่อผู้ใช้คลิกบนแผนที่ ระบบ Spatial Engine หลังบ้านจะแปลงพิกัดเป็นระบบ UTM Zone 47N
-                และสกัดตัวแปรเชิงพื้นที่ทั้ง 12 ปัจจัยโดยอัตโนมัติในเสี้ยววินาที เพื่อส่งให้โมเดล LightGBM ประเมินมูลค่าอย่างเที่ยงธรรม
+                ทุกครั้งที่คุณจิ้มบนแผนที่ ระบบจะคำนวณ 12 ปัจจัยทำเลจริงรอบจุดนั้นทันที (เช่น ระยะห่างรถไฟฟ้า ถนนสายหลัก และสีผังเมือง) เพื่อประเมินราคาอย่างโปร่งใส
               </p>
               <div className="p-4 rounded-xl bg-[#F4F7F2] border border-[#16834A]/30 space-y-1.5 text-xs">
                 <div className="font-bold text-[#10231D]">
