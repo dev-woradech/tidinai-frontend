@@ -192,13 +192,11 @@ export default function LandingPage({
                     onClick={onOpenDashboard}
                     className="w-full py-2.5 px-4 rounded-xl bg-[#10231D]/90 hover:bg-[#10231D] text-[#A3E635] border border-[#16834A]/60 text-xs sm:text-sm font-bold flex items-center justify-between transition-all group"
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-2.5">
                       <i className="fa-solid fa-chart-column text-[#A3E635]"></i>
-                      <span>📊 เปิดแดชบอร์ดวิเคราะห์ข้อมูลเชิงภาพขนาดใหญ่ (Visualization Dashboard)</span>
+                      <span>เปิดแดชบอร์ดวิเคราะห์ข้อมูลเชิงภาพขนาดใหญ่</span>
                     </span>
-                    <span className="text-[11px] text-[#F4F7F2]/80 group-hover:text-[#A3E635]">
-                      Plotmap · Bar Chart · Bubble →
-                    </span>
+                    <i className="fa-solid fa-arrow-right text-[#A3E635] group-hover:translate-x-1 transition-transform shrink-0 ml-2"></i>
                   </button>
                 )}
 

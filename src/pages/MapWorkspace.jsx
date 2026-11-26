@@ -180,6 +180,9 @@ export default function MapWorkspace({
   const [priceBaseYear, setPriceBaseYear] = useState('2569');
   const [showInflationDetails, setShowInflationDetails] = useState(false);
 
+  // Sidebar Main Category Selector ('valuation' | 'calculator' | 'investor')
+  const [sidebarSection, setSidebarSection] = useState('valuation');
+
   // Investor Pro Tabs & Tools State
   const [investorTab, setInvestorTab] = useState('insights');
   const [whatIfParams, setWhatIfParams] = useState({
@@ -963,6 +966,7 @@ export default function MapWorkspace({
       setRaiInput(areaInfo.rai);
       setNganInput(areaInfo.ngan);
       setSqwahInput(areaInfo.sqwah);
+      setSidebarSection('calculator');
 
       const priceSqw = valRes?.valuation?.predicted_price_sqwah || 0;
       const totalBaht = Math.round(priceSqw * areaInfo.total_sqwah);
@@ -1693,12 +1697,26 @@ export default function MapWorkspace({
                     role === 'investor' ? 'bg-[#A3E635]' : 'bg-[#16834A]'
                   }`}
                 />
-                <span className="font-bold text-[#F4F7F2]">
-                  {role === 'citizen' ? '👤 โหมดประชาชนทั่วไป' : '💼 โหมดนักลงทุน (Investor Pro)'}
+                <span className="font-bold text-[#F4F7F2] flex items-center gap-1.5">
+                  <i
+                    className={`fa-solid ${
+                      role === 'citizen' ? 'fa-user' : 'fa-briefcase'
+                    } text-[#A3E635]`}
+                  ></i>
+                  <span>
+                    {role === 'citizen' ? 'โหมดประชาชนทั่วไป' : 'โหมดนักลงทุน (Investor Pro)'}
+                  </span>
                 </span>
               </div>
               <button
-                onClick={() => onSelectRole(role === 'citizen' ? 'investor' : 'citizen')}
+                type="button"
+                onClick={() => {
+                  const nextRole = role === 'citizen' ? 'investor' : 'citizen';
+                  onSelectRole(nextRole);
+                  if (nextRole === 'citizen' && sidebarSection === 'investor') {
+                    setSidebarSection('valuation');
+                  }
+                }}
                 className="text-[11px] font-semibold text-[#A3E635] hover:underline flex items-center gap-1"
               >
                 <span>สลับไปโหมด{role === 'citizen' ? 'นักลงทุน' : 'ประชาชน'}</span>
@@ -1707,9 +1725,94 @@ export default function MapWorkspace({
             </div>
           </div>
 
+          {/* CATEGORY SELECTOR BAR (Friendly 3-Button Menu using FontAwesome icons so users choose which section to view) */}
+          <div className="px-3.5 pt-2.5 pb-2 bg-[#10231D]/95 border-b border-[#183D2B] space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] text-[#F4F7F2]/75 px-0.5">
+              <span className="flex items-center gap-1.5 font-medium">
+                <i className="fa-solid fa-compass text-[#A3E635]"></i>
+                <span>เลือกหมวดข้อมูลที่ต้องการดู:</span>
+              </span>
+              <span className="text-[10px] text-[#A3E635] font-semibold">
+                {sidebarSection === 'valuation'
+                  ? 'หมวด 1/3 · ราคาประเมิน AI'
+                  : sidebarSection === 'calculator'
+                  ? 'หมวด 2/3 · คำนวณที่ดิน & ภาษี'
+                  : 'หมวด 3/3 · วิเคราะห์นักลงทุน'}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                {
+                  id: 'valuation',
+                  icon: 'fa-sack-dollar',
+                  label: 'ราคาประเมิน',
+                  sub: 'ผล AI & ทำเลรอบข้าง',
+                },
+                {
+                  id: 'calculator',
+                  icon: 'fa-calculator',
+                  label: 'คำนวณที่ดิน',
+                  sub: 'ไร่-งาน-วา & ค่าโอน',
+                },
+                {
+                  id: 'investor',
+                  icon: 'fa-chart-line',
+                  label: 'นักลงทุน Pro',
+                  sub: 'พยากรณ์ 10 ปี & เทียบจุด',
+                },
+              ].map((cat) => {
+                const isActive = sidebarSection === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      if (cat.id === 'investor' && role !== 'investor') {
+                        onSelectRole('investor');
+                      }
+                      setSidebarSection(cat.id);
+                    }}
+                    className={`p-2 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                      isActive
+                        ? 'bg-[#65A30D] text-[#F4F7F2] border-[#A3E635] shadow-md ring-1 ring-[#A3E635]/60'
+                        : 'bg-[#183D2B]/85 hover:bg-[#183D2B] text-[#F4F7F2]/85 border-[#16834A]/40 hover:border-[#A3E635]/60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1 mb-1">
+                      <span
+                        className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs ${
+                          isActive
+                            ? 'bg-[#10231D]/40 text-[#A3E635]'
+                            : 'bg-[#10231D] text-[#A3E635]'
+                        }`}
+                      >
+                        <i className={`fa-solid ${cat.icon}`}></i>
+                      </span>
+                      {cat.id === 'investor' && role !== 'investor' && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#10231D]/70 text-[#A3E635] font-bold">
+                          PRO
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <div className="text-xs font-extrabold leading-tight">{cat.label}</div>
+                      <div
+                        className={`text-[10px] leading-tight mt-0.5 truncate ${
+                          isActive ? 'text-[#F4F7F2]/90' : 'text-[#F4F7F2]/60'
+                        }`}
+                      >
+                        {cat.sub}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* 2. Scrollable Content Area */}
           <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
-            {valuationData && (
+            {valuationData && sidebarSection === 'valuation' && (
               <div className="bg-[#183D2B] rounded-2xl p-4 border border-[#16834A] shadow-lg space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -1930,11 +2033,36 @@ export default function MapWorkspace({
                     </div>
                   </div>
                 </div>
+
+                {/* Quick Next-Step Action Buttons inside Valuation Card */}
+                <div className="pt-2 border-t border-[#16834A]/30 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarSection('calculator')}
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#10231D] hover:bg-[#65A30D] text-[#A3E635] hover:text-[#F4F7F2] border border-[#16834A]/50 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <i className="fa-solid fa-calculator"></i>
+                    <span>คำนวณขนาดที่ดิน & ภาษี</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (role !== 'investor') {
+                        onSelectRole('investor');
+                      }
+                      setSidebarSection('investor');
+                    }}
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#10231D] hover:bg-[#65A30D] text-[#A3E635] hover:text-[#F4F7F2] border border-[#16834A]/50 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <i className="fa-solid fa-chart-line"></i>
+                    <span>วิเคราะห์นักลงทุน 10 ปี</span>
+                  </button>
+                </div>
               </div>
             )}
 
-            {/* ROLE 1: CITIZEN MODE VIEW */}
-            {role === 'citizen' && valuationData && (
+            {/* CATEGORY 2: THAI LAND AREA & PLOT CALCULATOR (Available in both Citizen & Investor modes) */}
+            {sidebarSection === 'calculator' && valuationData && (
               <div className="space-y-3.5">
                 <div className="bg-[#F4F7F2] text-[#10231D] rounded-2xl p-4 border-2 border-[#16834A] shadow-md space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -2107,10 +2235,31 @@ export default function MapWorkspace({
               </div>
             )}
 
-            {/* ROLE 2: INVESTOR PRO MODE VIEW */}
-            {role === 'investor' && (
+            {/* CATEGORY 3: INVESTOR PRO MODE VIEW */}
+            {sidebarSection === 'investor' && (
               <div className="space-y-3">
-                <div className="grid grid-cols-4 gap-1 bg-[#183D2B] p-1 rounded-xl border border-[#16834A]/40 text-[11px] font-bold">
+                {role !== 'investor' ? (
+                  <div className="bg-[#183D2B] rounded-2xl p-4 border-2 border-[#A3E635] text-xs space-y-2.5">
+                    <div className="flex items-center gap-2 text-[#A3E635] font-extrabold text-sm">
+                      <i className="fa-solid fa-lock"></i>
+                      <span>หมวดเครื่องมือวิเคราะห์เชิงลึกสำหรับนักลงทุน (Investor Pro)</span>
+                    </div>
+                    <p className="text-[#F4F7F2]/80 leading-relaxed">
+                      เข้าถึงการพยากรณ์ช่วงความเชื่อมั่นราคาที่ดินล่วงหน้า 10 ปี (Confidence Interval),
+                      จำลองสถานการณ์เมกะโปรเจกต์ (What-If Simulator) และเปรียบเทียบศักยภาพทำเล 5 มิติ
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onSelectRole('investor')}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#65A30D] hover:bg-[#16834A] text-[#F4F7F2] font-extrabold flex items-center justify-center gap-2 shadow-lg transition-all"
+                    >
+                      <i className="fa-solid fa-user-check"></i>
+                      <span>เข้าสู่ระบบ / เปิดใช้งานโหมดนักลงทุน</span>
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-4 gap-1 bg-[#183D2B] p-1 rounded-xl border border-[#16834A]/40 text-[11px] font-bold">
                   {[
                     { id: 'insights', label: 'วิเคราะห์ & 10 ปี', icon: 'fa-chart-line' },
                     { id: 'whatif', label: 'จำลอง What-If', icon: 'fa-sliders' },
@@ -2782,6 +2931,8 @@ export default function MapWorkspace({
                     </div>
                   </div>
                 )}
+                  </>
+                )}
               </div>
             )}
 
@@ -3066,7 +3217,10 @@ export default function MapWorkspace({
                     onClick={() => {
                       if (tool.id === 'compare') {
                         onSelectRole('investor');
+                        setSidebarSection('investor');
                         setInvestorTab('compare');
+                      } else if (['polygon', 'rectangle', 'circle'].includes(tool.id)) {
+                        setSidebarSection('calculator');
                       }
                       handleSelectDrawTool(tool.id);
                     }}
