@@ -66,8 +66,8 @@ export default function AboutPage({ onEnterMap }) {
       {/* Hero Header */}
       <section className="bg-[#10231D] text-[#F4F7F2] py-12 border-b-4 border-[#16834A]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 text-center space-y-3">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[#183D2B] border border-[#16834A] text-xs font-bold uppercase tracking-widest text-[#A3E635]">
-            SENIOR PROJECT · ACADEMIC YEAR 2570
+          <span className="inline-block px-3.5 py-1 rounded-full bg-[#183D2B] border border-[#16834A] text-xs font-bold tracking-widest text-[#A3E635]">
+            Final Project · CSI 411 &amp; CSI 413 &amp; CSI 414
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold">
             เกี่ยวกับโครงการ <span className="text-[#A3E635]">@TidinAI</span> และคณะผู้จัดทำ
