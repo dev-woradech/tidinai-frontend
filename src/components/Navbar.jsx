@@ -24,8 +24,12 @@ export default function Navbar({
           onClick={() => setActivePage('landing')}
           className="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0 shrink-0"
         >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#183D2B] border border-[#16834A] flex items-center justify-center shadow-inner group-hover:bg-[#16834A] transition-colors shrink-0">
-            <i className="fa-solid fa-layer-group text-[#A3E635] text-sm sm:text-base"></i>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#183D2B] border border-[#16834A] flex items-center justify-center shadow-inner group-hover:border-[#A3E635] transition-colors shrink-0 p-0.5 overflow-hidden">
+            <img
+              src="/tidinai-logo.png"
+              alt="@TidinAI Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">

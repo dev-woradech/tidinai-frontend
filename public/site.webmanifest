@@ -1,0 +1,24 @@
+{
+  "name": "@TidinAI — ระบบประเมินราคาที่ดินอัจฉริยะกรุงเทพมหานคร",
+  "short_name": "@TidinAI",
+  "description": "ประเมินราคาที่ดิน กทม. ด้วย AI LightGBM แค่จิ้มหมุดหรือวาดกรอบแปลงที่ดินบนแผนที่ ไม่ต้องใช้โฉนด",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10231D",
+  "theme_color": "#10231D",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ]
+}
