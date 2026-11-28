@@ -239,6 +239,42 @@ export default function MapWorkspace({
       return;
     }
 
+    if (
+      res.reason === 'polygon_intersects_road' ||
+      res.reason === 'polygon_intersects_water' ||
+      res.reason === 'polygon_intersects_restricted_zone'
+    ) {
+      const obsLabel =
+        res.reason === 'polygon_intersects_road'
+          ? 'แนวผิวจราจรถนนสาธารณะ'
+          : res.reason === 'polygon_intersects_water'
+          ? 'แนวลำคลอง / แหล่งน้ำสาธารณะ'
+          : 'พื้นที่ราชการ / สาธารณูปโภค (โซน ส. · FAR = 0)';
+
+      Swal.fire({
+        icon: 'warning',
+        title: 'พื้นที่ที่วาดไม่สามารถประเมินราคาได้',
+        html: `
+          <div style="font-size:13.5px;color:#F4F7F2;line-height:1.65;text-align:left;">
+            <div style="margin-bottom:6px;">
+              <strong>สิ่งที่ตรวจพบ:</strong> <span style="color:#fbbf24;">${res.obstacle_name || obsLabel}</span>
+            </div>
+            <div style="margin-bottom:8px;">
+              <strong>สาเหตุ:</strong> ${res.message || `กรอบที่วาดพาดทับ${obsLabel} จึงไม่สามารถประเมินราคาได้`}
+            </div>
+            <div style="padding:8px 10px;border-radius:10px;background:#183D2B;border:1px solid #A3E635;color:#A3E635;font-weight:600;">
+              กรุณาวาดกรอบแปลงที่ดินใหม่เฉพาะบริเวณพื้นดินเอกชนที่ไม่พาดทับถนน คลอง หรือเขตราชการ
+            </div>
+          </div>
+        `,
+        background: '#10231D',
+        color: '#F4F7F2',
+        confirmButtonColor: '#65A30D',
+        confirmButtonText: 'รับทราบและวาดใหม่',
+      });
+      return;
+    }
+
     if (res.reason === 'restricted_government_zone') {
       Swal.fire({
         icon: 'warning',
@@ -1227,7 +1263,7 @@ export default function MapWorkspace({
           if (window.Swal) {
             window.Swal.fire({
               icon: 'warning',
-              title: 'ขยับหมุดหลบพื้นที่ห้ามประเมินอัตโนมัติ!',
+              title: 'หมุดพื้นที่ดังกล่าวไม่สามารถประเมินได้',
               html: `
                 <div style="font-size:13.5px;color:#F4F7F2;line-height:1.65;text-align:left;">
                   <div style="margin-bottom:6px;">
@@ -2116,8 +2152,16 @@ export default function MapWorkspace({
                         type="number"
                         min="0"
                         value={raiInput}
-                        onChange={(e) => setRaiInput(Math.max(0, Number(e.target.value)))}
-                        className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#183D2B]/30 text-sm font-bold text-[#10231D]"
+                        onKeyDown={(e) => {
+                          if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                        }}
+                        onChange={(e) => {
+                          const v = e.target.value === '' ? 0 : Number(e.target.value);
+                          setRaiInput(Number.isFinite(v) && v >= 0 ? v : 0);
+                        }}
+                        className={`w-full px-3 py-1.5 rounded-xl bg-white border text-sm font-bold text-[#10231D] ${
+                          raiInput < 0 ? 'border-red-500 ring-2 ring-red-500/30 text-red-600' : 'border-[#183D2B]/30'
+                        }`}
                       />
                     </div>
                     <div>
@@ -2129,8 +2173,16 @@ export default function MapWorkspace({
                         min="0"
                         max="3"
                         value={nganInput}
-                        onChange={(e) => setNganInput(Math.max(0, Number(e.target.value)))}
-                        className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#183D2B]/30 text-sm font-bold text-[#10231D]"
+                        onKeyDown={(e) => {
+                          if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                        }}
+                        onChange={(e) => {
+                          const v = e.target.value === '' ? 0 : Number(e.target.value);
+                          setNganInput(Number.isFinite(v) && v >= 0 ? v : 0);
+                        }}
+                        className={`w-full px-3 py-1.5 rounded-xl bg-white border text-sm font-bold text-[#10231D] ${
+                          nganInput < 0 ? 'border-red-500 ring-2 ring-red-500/30 text-red-600' : 'border-[#183D2B]/30'
+                        }`}
                       />
                     </div>
                     <div>
@@ -2141,8 +2193,16 @@ export default function MapWorkspace({
                         type="number"
                         min="0"
                         value={sqwahInput}
-                        onChange={(e) => setSqwahInput(Math.max(0, Number(e.target.value)))}
-                        className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#183D2B]/30 text-sm font-bold text-[#10231D]"
+                        onKeyDown={(e) => {
+                          if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                        }}
+                        onChange={(e) => {
+                          const v = e.target.value === '' ? 0 : Number(e.target.value);
+                          setSqwahInput(Number.isFinite(v) && v >= 0 ? v : 0);
+                        }}
+                        className={`w-full px-3 py-1.5 rounded-xl bg-white border text-sm font-bold text-[#10231D] ${
+                          sqwahInput < 0 ? 'border-red-500 ring-2 ring-red-500/30 text-red-600' : 'border-[#183D2B]/30'
+                        }`}
                       />
                     </div>
                   </div>
@@ -2824,72 +2884,112 @@ export default function MapWorkspace({
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <label className="block font-bold mb-1">งบสูงสุด (บาท/ตร.ว.)</label>
+                          <label className="block font-bold mb-1">งบสูงสุด ปี 69 (บาท/ตร.ว.)</label>
                           <input
                             type="number"
-                            step="5000"
+                            min="1"
                             value={screenerFilter.max_price_sqwah}
+                            onKeyDown={(e) => {
+                              if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                            }}
                             onChange={(e) =>
                               setScreenerFilter({
                                 ...screenerFilter,
-                                max_price_sqwah: Number(e.target.value),
+                                max_price_sqwah: e.target.value === '' ? '' : Number(e.target.value),
                               })
                             }
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-gray-300 font-bold"
+                            className={`w-full px-2.5 py-1.5 rounded-lg bg-white border font-bold focus:outline-none ${
+                              screenerFilter.max_price_sqwah === '' ||
+                              Number(screenerFilter.max_price_sqwah) <= 0
+                                ? 'border-red-500 ring-2 ring-red-500/30 text-red-600'
+                                : 'border-gray-300 text-[#10231D]'
+                            }`}
                           />
+                          {(screenerFilter.max_price_sqwah === '' ||
+                            Number(screenerFilter.max_price_sqwah) <= 0) && (
+                            <p className="text-[10px] text-red-600 font-semibold mt-1">
+                              กรุณากรอกงบมากกว่า 0 บาท
+                            </p>
+                          )}
                         </div>
                         <div>
                           <label className="block font-bold mb-1">ห่าง BTS ไม่เกิน (เมตร)</label>
                           <input
                             type="number"
-                            step="100"
+                            min="0"
                             value={screenerFilter.max_dist_bts_m}
+                            onKeyDown={(e) => {
+                              if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                            }}
                             onChange={(e) =>
                               setScreenerFilter({
                                 ...screenerFilter,
-                                max_dist_bts_m: Number(e.target.value),
+                                max_dist_bts_m: e.target.value === '' ? '' : Number(e.target.value),
                               })
                             }
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-gray-300 font-bold"
+                            className={`w-full px-2.5 py-1.5 rounded-lg bg-white border font-bold focus:outline-none ${
+                              screenerFilter.max_dist_bts_m === '' ||
+                              Number(screenerFilter.max_dist_bts_m) < 0
+                                ? 'border-red-500 ring-2 ring-red-500/30 text-red-600'
+                                : 'border-gray-300 text-[#10231D]'
+                            }`}
                           />
+                          {(screenerFilter.max_dist_bts_m === '' ||
+                            Number(screenerFilter.max_dist_bts_m) < 0) && (
+                            <p className="text-[10px] text-red-600 font-semibold mt-1">
+                              ระยะห่างต้องไม่ติดลบ
+                            </p>
+                          )}
                         </div>
                       </div>
 
                       <button
                         type="button"
+                        disabled={
+                          screenerFilter.max_price_sqwah === '' ||
+                          Number(screenerFilter.max_price_sqwah) <= 0 ||
+                          screenerFilter.max_dist_bts_m === '' ||
+                          Number(screenerFilter.max_dist_bts_m) < 0
+                        }
                         onClick={handleRunScreener}
-                        className="w-full py-2 rounded-xl bg-[#183D2B] hover:bg-[#65A30D] text-[#F4F7F2] font-bold text-xs transition-all"
+                        className="w-full py-2 rounded-xl bg-[#183D2B] hover:bg-[#65A30D] disabled:bg-gray-400 disabled:cursor-not-allowed text-[#F4F7F2] font-bold text-xs transition-all"
                       >
                         <i className="fa-solid fa-filter mr-1.5 text-[#A3E635]"></i>
                         ค้นหาแปลงที่ดินน่าลงทุน ({screenerItems.length} แปลง)
                       </button>
 
                       <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
-                        {screenerItems.slice(0, 6).map((op) => (
-                          <button
-                            key={op.sheet_code}
-                            type="button"
-                            onClick={() => {
-                              centerMapOnPoint(op.lat, op.lon, 17);
-                              handlePinValuation(op.lat, op.lon, null, 'ทั้งหมด', true);
-                            }}
-                            className="w-full text-left p-2.5 rounded-xl bg-white hover:bg-[#10231D] hover:text-[#F4F7F2] border border-gray-200 transition-all flex items-center justify-between text-xs group"
-                          >
-                            <div>
-                              <div className="font-bold">
-                                เขต{op.district} · ระวาง {op.sheet_code}
+                        {screenerItems.length === 0 ? (
+                          <div className="p-3 rounded-xl bg-white border border-dashed border-gray-300 text-center text-xs text-gray-500">
+                            ไม่พบแปลงที่ดินที่ตรงทั้งเงื่อนไขงบสูงสุดและระยะห่าง BTS ลองปรับเพิ่มงบหรือระยะห่างดูนะครับ
+                          </div>
+                        ) : (
+                          screenerItems.slice(0, 6).map((op) => (
+                            <button
+                              key={op.sheet_code}
+                              type="button"
+                              onClick={() => {
+                                centerMapOnPoint(op.lat, op.lon, 17);
+                                handlePinValuation(op.lat, op.lon, null, 'ทั้งหมด', true);
+                              }}
+                              className="w-full text-left p-2.5 rounded-xl bg-white hover:bg-[#10231D] hover:text-[#F4F7F2] border border-gray-200 transition-all flex items-center justify-between text-xs group"
+                            >
+                              <div>
+                                <div className="font-bold">
+                                  เขต{op.district} · ระวาง {op.sheet_code}
+                                </div>
+                                <div className="text-[10px] opacity-75">
+                                  ใกล้ {op.nearest_bts_name} ({op.dist_bts_m} ม.)
+                                </div>
                               </div>
-                              <div className="text-[10px] opacity-75">
-                                ใกล้ {op.nearest_bts_name} ({op.dist_bts_m} ม.)
+                              <div className="text-right">
+                                <div className="font-extrabold text-[#16834A] group-hover:text-[#A3E635]">
+                                  AI ปี 69: ฿{op.ai_price_sqwah.toLocaleString()}
+                                </div>
                               </div>
-                            </div>
-                            <div className="text-right">
-                              <div className="font-extrabold text-[#16834A] group-hover:text-[#A3E635]">
-                                AI: ฿{op.ai_price_sqwah.toLocaleString()}
-                              </div>
-                            </div>
-                          </button>
-                        ))}
+                            </button>
+                          ))
+                        )}
                       </div>
                     </div>
 
